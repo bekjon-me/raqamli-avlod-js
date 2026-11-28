@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kurs rejasi — Raqamli Avlod · JavaScript</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--text:#e6e6e6;--muted:#9aa3b2;--accent:#f7df1e}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);margin:0;line-height:1.5}
+main{max-width:920px;margin:0 auto;padding:40px 16px 64px}
+a{color:var(--accent)}
+.back{font-size:.9rem;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--accent)}
+h1{font-size:1.9rem;margin:12px 0 4px}
+.lead{color:var(--muted);margin:0 0 28px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:36px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.fact b{display:block;font-size:1.4rem;color:var(--accent)}
+.fact span{color:var(--muted);font-size:.85rem}
+h2{font-size:1.3rem;margin:40px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+h2 small{color:var(--muted);font-weight:400;font-size:.9rem}
+h3{font-size:1rem;color:var(--muted);margin:24px 0 8px;font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.93rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:none}
+td.n{width:44px;color:var(--accent);font-weight:700}
+tr.special td{background:#1f1d10}
+tr.special td:nth-child(2){font-weight:700}
+code{background:#232833;padding:1px 5px;border-radius:4px;font-size:.88em}
+.wrap{overflow-x:auto}
+@media (max-width:640px){td.c3,th.c3{display:none}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← Darslar ro'yxati</a>
+<h1>JavaScript kursi — 2 oylik reja</h1>
+<p class="lead">Raqamli Avlod o'quv markazi. Talab: HTML va CSS asoslarini bilish. Kurs oxirida har bir o'quvchi DOM, hodisalar, localStorage va API bilan ishlaydigan o'z veb-ilovasini yaratadi va himoya qiladi.</p>
+
+<div class="facts">
+  <div class="fact"><b>24</b><span>dars</span></div>
+  <div class="fact"><b>8</b><span>hafta</span></div>
+  <div class="fact"><b>3 × 90</b><span>daqiqa haftasiga</span></div>
+  <div class="fact"><b>48</b><span>soat jami</span></div>
+</div>
+
+<h2>Har bir dars tuzilmasi</h2>
+<div class="wrap"><table>
+<tr><th>Vaqt</th><th>Qism</th></tr>
+<tr><td>0–10</td><td>Takrorlash: oldingi uyga vazifa tahlili</td></tr>
+<tr><td>10–40</td><td>Yangi mavzu (prezentatsiya + jonli kod)</td></tr>
+<tr><td>40–80</td><td>Amaliy mashg'ulot (interaktiv laboratoriya)</td></tr>
+<tr><td>80–90</td><td>Xulosa, mini-savollar, uyga vazifa berish</td></tr>
+</table></div>
+
+<h2>1-oy <small>· JavaScript asoslari (til sintaksisi)</small></h2>
+
+<h3>1-hafta. Tanishuv va o'zgaruvchilar</h3>
+<div class="wrap"><table>
+<tr><th>№</th><th>Mavzu</th><th class="c3">Asosiy tushunchalar</th><th>Amaliyot</th></tr>
+<tr><td class="n">1</td><td>JavaScript bilan tanishuv</td><td class="c3">JS nima, brauzer konsoli, <code>console.log</code>, izohlar, <code>let</code>/<code>const</code>, xatolarni o'qish</td><td>Konsolda birinchi dasturlar, "O'zim haqimda"</td></tr>
+<tr><td class="n">2</td><td>Ma'lumot turlari</td><td class="c3"><code>string</code>, <code>number</code>, <code>boolean</code>, <code>null</code>, <code>undefined</code>, <code>typeof</code>, <code>Number()</code>, <code>String()</code>, <code>NaN</code></td><td>"Turini top" o'yini</td></tr>
+<tr><td class="n">3</td><td>Operatorlar va matn bilan ishlash</td><td class="c3"><code>+ - * / % **</code>, <code>+=</code>, <code>++</code>, template literal, <code>prompt</code>/<code>alert</code>, <code>&lt;script&gt;</code> ulash</td><td>Chek kalkulyatori</td></tr>
+</table></div>
+
+<h3>2-hafta. Shartlar</h3>
+<div class="wrap"><table>
+<tr><th>№</th><th>Mavzu</th><th class="c3">Asosiy tushunchalar</th><th>Amaliyot</th></tr>
+<tr><td class="n">4</td><td>Taqqoslash va <code>if/else</code></td><td class="c3"><code>&gt; &lt; &gt;= &lt;= === !==</code>, <code>==</code> va <code>===</code> farqi, <code>if / else if / else</code></td><td>Baho hisoblagich</td></tr>
+<tr><td class="n">5</td><td>Mantiqiy operatorlar</td><td class="c3"><code>&amp;&amp; || !</code>, truthy/falsy, ternary <code>? :</code>, <code>switch</code></td><td>Hafta kuni / fasl aniqlovchi</td></tr>
+<tr class="special"><td class="n">6</td><td>Mini-loyiha №1</td><td class="c3">1–5 darslarni takrorlash</td><td>"Kino chiptasi kassasi" + 10 savollik test</td></tr>
+</table></div>
+
+<h3>3-hafta. Sikllar va funksiyalar</h3>
+<div class="wrap"><table>
+<tr><th>№</th><th>Mavzu</th><th class="c3">Asosiy tushunchalar</th><th>Amaliyot</th></tr>
+<tr><td class="n">7</td><td>Sikllar: <code>for</code>, <code>while</code></td><td class="c3">Takrorlash, hisoblagich, cheksiz sikl xavfi</td><td>Ko'paytirish jadvali</td></tr>
+<tr><td class="n">8</td><td>Sikllar chuqurroq</td><td class="c3"><code>break</code>, <code>continue</code>, ichma-ich sikllar, <code>do...while</code></td><td>Yulduzcha piramidasi, FizzBuzz</td></tr>
+<tr><td class="n">9</td><td>Funksiyalar</td><td class="c3">E'lon qilish, parametr, argument, <code>return</code></td><td><code>toRadius</code>, <code>isEven</code> va h.k.</td></tr>
+</table></div>
+
+<h3>4-hafta. Funksiyalar va massivlar</h3>
+<div class="wrap"><table>
+<tr><th>№</th><th>Mavzu</th><th class="c3">Asosiy tushunchalar</th><th>Amaliyot</th></tr>
+<tr><td class="n">10</td><td>Arrow funksiyalar va scope</td><td class="c3"><code>=&gt;</code>, global/lokal o'zgaruvchi, default parametr</td><td>Funksiyalarni arrow'ga o'girish</td></tr>
+<tr><td class="n">11</td><td>Massivlar asoslari</td><td class="c3">Indeks, <code>length</code>, <code>push/pop/shift/unshift</code>, <code>includes</code>, <code>indexOf</code>, massiv + sikl</td><td>Xarid ro'yxati</td></tr>
+<tr class="special"><td class="n">12</td><td>Nazorat ishi №1 + Mini-loyiha №2</td><td class="c3">1–11 darslar</td><td>"Sonni top" o'yini</td></tr>
+</table></div>
+
+<h2>2-oy <small>· Brauzerda JavaScript (DOM va amaliy loyihalar)</small></h2>
+
+<h3>5-hafta. Massiv metodlari va obyektlar</h3>
+<div class="wrap"><table>
+<tr><th>№</th><th>Mavzu</th><th class="c3">Asosiy tushunchalar</th><th>Amaliyot</th></tr>
+<tr><td class="n">13</td><td>Massiv metodlari</td><td class="c3"><code>forEach</code>, <code>map</code>, <code>filter</code>, <code>find</code>, <code>reduce</code></td><td>Baholar statistikasi</td></tr>
+<tr><td class="n">14</td><td>Obyektlar</td><td class="c3">Kalit-qiymat, nuqta/qavs orqali murojaat, metodlar, <code>Object.keys</code></td><td>"Talaba kartochkasi"</td></tr>
+<tr><td class="n">15</td><td>Obyektlar massivi va string metodlari</td><td class="c3"><code>[{}, {}]</code>, <code>toUpperCase</code>, <code>split</code>, <code>slice</code>, <code>trim</code>, <code>includes</code></td><td>Mahsulotlar katalogi qidiruvi</td></tr>
+</table></div>
+
+<h3>6-hafta. DOM va hodisalar</h3>
+<div class="wrap"><table>
+<tr><th>№</th><th>Mavzu</th><th class="c3">Asosiy tushunchalar</th><th>Amaliyot</th></tr>
+<tr><td class="n">16</td><td>DOM bilan tanishuv</td><td class="c3"><code>document</code>, <code>querySelector</code>, <code>textContent</code>, <code>innerHTML</code>, <code>style</code></td><td>Sahifa matnini JS bilan o'zgartirish</td></tr>
+<tr><td class="n">17</td><td>Hodisalar (events)</td><td class="c3"><code>addEventListener</code>, <code>click</code>, <code>input</code>, <code>keydown</code>, <code>event.target</code></td><td>Hisoblagich (+/−), rang almashtirgich</td></tr>
+<tr><td class="n">18</td><td>Element yaratish va <code>classList</code></td><td class="c3"><code>createElement</code>, <code>append</code>, <code>remove</code>, <code>classList.toggle</code></td><td>To-do list (1-qism)</td></tr>
+</table></div>
+
+<h3>7-hafta. Formalar, saqlash, vaqt</h3>
+<div class="wrap"><table>
+<tr><th>№</th><th>Mavzu</th><th class="c3">Asosiy tushunchalar</th><th>Amaliyot</th></tr>
+<tr><td class="n">19</td><td>Formalar va validatsiya</td><td class="c3"><code>submit</code>, <code>preventDefault</code>, <code>value</code>, xato xabarlari</td><td>Ro'yxatdan o'tish formasi</td></tr>
+<tr><td class="n">20</td><td>localStorage va JSON</td><td class="c3"><code>setItem/getItem</code>, <code>JSON.stringify/parse</code></td><td>To-do list (2-qism): saqlanadigan</td></tr>
+<tr><td class="n">21</td><td>Taymerlar</td><td class="c3"><code>setTimeout</code>, <code>setInterval</code>, <code>clearInterval</code>, <code>Date</code></td><td>Sekundomer / raqamli soat</td></tr>
+</table></div>
+
+<h3>8-hafta. Asinxronlik va yakuniy loyiha</h3>
+<div class="wrap"><table>
+<tr><th>№</th><th>Mavzu</th><th class="c3">Asosiy tushunchalar</th><th>Amaliyot</th></tr>
+<tr><td class="n">22</td><td>Asinxron JS</td><td class="c3">Promise, <code>fetch</code>, <code>async/await</code>, <code>try/catch</code></td><td>Tasodifiy hazil / rasm API</td></tr>
+<tr><td class="n">23</td><td>API bilan loyiha</td><td class="c3">JSON bilan ishlash, yuklanish holati, xatolar</td><td>Ob-havo ilovasi</td></tr>
+<tr class="special"><td class="n">24</td><td>Yakuniy loyiha himoyasi + imtihon</td><td class="c3">Taqdimot, kod tushuntirish</td><td>Quiz ilova, Kalkulyator, To-do, Ob-havo, Xotira o'yini</td></tr>
+</table></div>
+
+<h2>Baholash</h2>
+<div class="wrap"><table>
+<tr><th>Qism</th><th>Ulush</th></tr>
+<tr><td>Uyga vazifalar (har darsdan keyin, avtomatik tekshiruv natijasi)</td><td><b>30%</b></td></tr>
+<tr><td>Darsdagi amaliyot va faollik</td><td><b>20%</b></td></tr>
+<tr><td>Nazorat ishi №1 (12-dars) + mini-loyihalar</td><td><b>20%</b></td></tr>
+<tr><td>Yakuniy loyiha (24-dars)</td><td><b>30%</b></td></tr>
+</table></div>
+</main>
+</body>
+</html>

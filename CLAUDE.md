@@ -22,3 +22,4 @@ Config formatini **`dars-01/*.config.js` dan aynan nusxa ko'chiring** (maydonlar
 - Prezentatsiya tuzilmasi 1-darsdagidek: sarlavha → bugungi reja → takrorlash → yangi mavzu (hayotiy o'xshatishlar, kod misollari) → tez-tez uchraydigan xatolar → mini-savollar (javoblari bilan) → "Amaliyot vaqti!" (havola) → xulosa → "Uyga vazifa" (havola + keyingi dars mavzusi).
 - Havolalar GitHub Pages manziliga: `https://<PAGES_BASE>/dars-NN/amaliyot.html` va `.../uyga-vazifa.html`.
 - `index.html` dagi darslar ro'yxatiga yangi darsni qo'shing.
+- `reja.html` — `00-kurs-rejasi.md` ning Pages'dagi ko'rinishi. Reja o'zgarsa, ikkalasini ham yangilang.
