@@ -21,5 +21,6 @@ Config formatini **`dars-01/*.config.js` dan aynan nusxa ko'chiring** (maydonlar
 - Har bir `solution` haqiqatan `check` dan o'tishi kerak.
 - Prezentatsiya tuzilmasi 1-darsdagidek: sarlavha → bugungi reja → takrorlash → yangi mavzu (hayotiy o'xshatishlar, kod misollari) → tez-tez uchraydigan xatolar → mini-savollar (javoblari bilan) → "Amaliyot vaqti!" (havola) → xulosa → "Uyga vazifa" (havola + keyingi dars mavzusi).
 - Havolalar GitHub Pages manziliga: `https://<PAGES_BASE>/dars-NN/amaliyot.html` va `.../uyga-vazifa.html`.
-- `index.html` dagi darslar ro'yxatiga yangi darsni qo'shing.
+- `index.html` dagi darslar ro'yxatiga yangi darsni qo'shing, format: `<li><b>N-dars: Mavzu</b> — <a href="GAMMA_URL">Prezentatsiya</a> · <a href="dars-NN/amaliyot.html">Amaliyot</a> · <a href="dars-NN/uyga-vazifa.html">Uyga vazifa</a></li>`.
+- Gamma prezentatsiyasi Gamma API orqali yaratiladi (kalit: `$GAMMA_API_KEY`), havolasi `dars-NN/gamma-url.txt` ga yoziladi.
 - `reja.html` — `00-kurs-rejasi.md` ning Pages'dagi ko'rinishi. Reja o'zgarsa, ikkalasini ham yangilang.
