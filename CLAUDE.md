@@ -3,6 +3,8 @@
 O'quvchilar: 12–16 yosh, HTML/CSS ni biladi. Hamma matn **o'zbek tilida (lotin)**.
 Reja: `00-kurs-rejasi.md` (24 dars). Har bir dars papkasi: `dars-NN/` (ikki xonali raqam).
 
+**Yangi dars tayyorlash jarayoni:** `.claude/skills/dars-tayyorlash/SKILL.md` (tadqiqot → Feynman uslubida yozish → tekshirish → Gamma → chiqarish). Shu skill bo'yicha ishlang.
+
 ## Har bir dars uchun 3 ta material
 
 | Fayl | Nima |
