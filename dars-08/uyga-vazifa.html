@@ -1,0 +1,642 @@
+<title>JS Uyga vazifa · 8-dars</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lesson header with segmented progress, then task rail + workbench (editor over console). JS-yellow marks progress and the run action. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --surface-2:#E8ECF3; --ink:#121726; --muted:#586178; --line:#D3D9E4;
+  --js:#F0C419; --js-ink:#151515; --focus:#2F55E0;
+  --ok:#11845A; --ok-bg:#E3F4EC; --bad:#C2362B; --bad-bg:#FBE9E7; --warn-bg:#FFF5D6;
+  --code-bg:#11162A; --code-fg:#E2E7F3; --code-muted:#7E89A6; --code-line:#232B45; --code-err:#FF8A80; --code-num:#9CC2FF;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D111C; --surface:#151A28; --surface-2:#1D2334; --ink:#E7EAF2; --muted:#98A1B6; --line:#2B3349;
+  --js:#F0C419; --js-ink:#151515; --focus:#7D9BFF;
+  --ok:#43C58F; --ok-bg:#12291F; --bad:#FF7A6E; --bad-bg:#2E1715; --warn-bg:#2B2410;
+  --code-bg:#0A0E19; --code-line:#1E2538; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0D111C; --surface:#151A28; --surface-2:#1D2334; --ink:#E7EAF2; --muted:#98A1B6; --line:#2B3349;
+  --js:#F0C419; --js-ink:#151515; --focus:#7D9BFF;
+  --ok:#43C58F; --ok-bg:#12291F; --bad:#FF7A6E; --bad-bg:#2E1715; --warn-bg:#2B2410;
+  --code-bg:#0A0E19; --code-line:#1E2538; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+code{font-family:var(--f-mono);font-size:.9em;background:var(--surface-2);padding:.1em .35em;border-radius:4px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.eyebrow{display:flex;gap:10px;align-items:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.jsbadge{display:inline-grid;place-items:end;width:26px;height:26px;background:var(--js);color:var(--js-ink);font:800 12px/1 var(--f-display);padding:0 3px 3px 0;letter-spacing:0;border-radius:3px}
+h1{font-size:clamp(26px,4vw,38px);font-weight:800}
+.intro{color:var(--muted);max-width:62ch;margin:6px 0 0}
+.meter{min-width:220px;flex:0 1 320px}
+.meter-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.meter-label b{color:var(--ink)}
+.segs{display:flex;gap:4px}
+.segs i{flex:1;height:8px;border-radius:2px;background:var(--surface-2);border:1px solid var(--line)}
+.segs i.on{background:var(--js);border-color:var(--js)}
+.segs i.cur{outline:2px solid var(--ink);outline-offset:1px}
+
+/* layout */
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:2px}
+.rail-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:12px 10px 4px}
+.rail button{all:unset;cursor:pointer;display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:center;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--ink)}
+.rail button:hover{background:var(--surface-2)}
+.rail button[aria-current="true"]{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.rail button:focus-visible{outline:2px solid var(--focus)}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:600 12px/1 var(--f-mono);border:1px solid var(--line);color:var(--muted);background:var(--surface)}
+.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.tried .num{border-color:var(--bad);color:var(--bad)}
+
+/* task */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
+.task-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:10px}
+.task-h h2{font-size:24px;font-weight:800}
+.tag{font-size:12px;font-weight:600;color:var(--muted);font-family:var(--f-mono)}
+.pill{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+.desc{max-width:72ch}
+.desc p{margin:0 0 10px}
+.desc ul,.desc ol{margin:0 0 10px;padding-left:22px}
+.expect{margin:12px 0 0}
+.expect h3{font:600 12px/1 var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.expect pre{margin:0;background:var(--surface-2);border-radius:6px;padding:10px 12px;font:13px/1.55 var(--f-mono);overflow-x:auto}
+
+.bench{margin-top:18px;border-radius:10px;overflow:hidden;background:var(--code-bg);color:var(--code-fg);border:1px solid var(--code-line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--code-line);font:12px/1 var(--f-mono);color:var(--code-muted)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--code-line)}
+.ed{display:grid;grid-template-columns:44px minmax(0,1fr);min-height:220px}
+.gut{padding:14px 8px 14px 0;text-align:right;font:14px/1.6 var(--f-mono);color:var(--code-muted);user-select:none;white-space:pre;overflow:hidden}
+textarea.code{all:unset;display:block;width:100%;min-height:220px;padding:14px 14px 14px 10px;font:14px/1.6 var(--f-mono);color:var(--code-fg);white-space:pre;overflow-x:auto;overflow-y:hidden;tab-size:2;caret-color:var(--js);resize:none;box-sizing:border-box}
+textarea.code::placeholder{color:var(--code-muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--code-line)}
+.btn{font:600 14px/1 var(--f-body);border-radius:6px;padding:10px 14px;cursor:pointer;border:1px solid var(--code-line);background:transparent;color:var(--code-fg)}
+.btn:hover{background:var(--code-line)}
+.btn.run{background:var(--js);color:var(--js-ink);border-color:var(--js)}
+.btn.run:hover{filter:brightness(1.05)}
+.btn kbd{font:11px/1 var(--f-mono);opacity:.65;margin-left:6px}
+.out{border-top:1px solid var(--code-line);padding:12px 14px 14px;font:13.5px/1.6 var(--f-mono);min-height:84px}
+.out-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--code-muted);margin-bottom:6px;font-family:var(--f-body);font-weight:600}
+.out .ln{white-space:pre-wrap;word-break:break-word;padding-left:16px;position:relative}
+.out .ln::before{content:"›";position:absolute;left:0;color:var(--code-muted)}
+.out .num-v{color:var(--code-num)}
+.out .err{color:var(--code-err)}
+.out .err::before{content:"✕";color:var(--code-err)}
+.out .muted{color:var(--code-muted);padding-left:0}
+.out .muted::before{content:none}
+
+.verdict{margin-top:14px;padding:14px 16px;border-radius:8px;display:grid;gap:4px}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.verdict b{font-family:var(--f-display);font-size:17px}
+.verdict span{color:var(--ink)}
+.verdict .next{justify-self:start;margin-top:6px}
+.hint{margin-top:14px;padding:12px 16px;border-radius:8px;background:var(--warn-bg);border:1px dashed var(--line)}
+.hint b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.sol pre{margin:6px 0 0;background:var(--code-bg);color:var(--code-fg);padding:12px;border-radius:6px;font:13px/1.55 var(--f-mono);overflow-x:auto}
+.lbtn{font:600 14px/1 var(--f-body);border-radius:6px;padding:10px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.lbtn:hover{background:var(--surface-2)}
+.lbtn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbtn.danger{color:var(--bad)}
+
+/* quiz */
+.q{padding:18px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q-t{font-weight:600;margin:0 0 10px;display:flex;gap:10px}
+.q-t .num{flex:none}
+.q pre{margin:0 0 10px 34px;background:var(--code-bg);color:var(--code-fg);padding:10px 12px;border-radius:6px;font:13px/1.55 var(--f-mono);overflow-x:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin-left:34px}
+.opt{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface);font-size:14px;box-sizing:border-box}
+.opt:hover:not([disabled]){border-color:var(--ink)}
+.opt:focus-visible{outline:2px solid var(--focus)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:600}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt code{background:transparent;padding:0}
+.explain{margin:10px 0 0 34px;font-size:14px;color:var(--muted)}
+
+/* result */
+.field{display:grid;gap:6px;max-width:420px;margin-bottom:16px}
+.field label{font-weight:600;font-size:14px}
+.field input{font:15px/1.4 var(--f-body);padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 18px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:12px 16px;min-width:150px}
+.stat small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.stat strong{font:800 28px/1.2 var(--f-display);font-variant-numeric:tabular-nums}
+.report{width:100%;min-height:200px;font:13px/1.55 var(--f-mono);padding:12px;border-radius:6px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.check{display:flex;gap:8px;align-items:center;font-size:14px}
+.note{font-size:13px;color:var(--muted)}
+.celebrate{margin-bottom:18px;padding:14px 18px;border-radius:10px;background:var(--js);color:var(--js-ink);font-weight:600}
+.celebrate b{font-family:var(--f-display);font-size:18px;display:block}
+
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail-h{display:none}
+  .rail button{display:block;padding:6px;flex:none;border:1px solid var(--line);background:var(--surface)}
+  .rail .lbl{display:none}
+  .card{padding:16px}
+  .opts,.explain{margin-left:0}
+  .q pre{margin-left:0}
+}
+@media (prefers-reduced-motion:no-preference){.verdict{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(4px);opacity:.4}}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow"><span class="jsbadge">JS</span><span id="eyebrow"></span></div>
+      <h1 id="title"></h1>
+      <p class="intro" id="intro"></p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div class="meter-label"><span id="meterText"></span><span id="meterRight"></span></div>
+      <div class="segs" id="segs"></div>
+    </div>
+  </header>
+  <div id="celebrate"></div>
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Topshiriqlar"></nav>
+    <main id="main" style="min-width:0"></main>
+  </div>
+</div>
+
+<script>
+window.LAB = {
+  mode: "uyga-vazifa",
+  storageKey: "rajs-d08-uv-v1",
+  pageTitle: "JS Uyga vazifa · 8-dars",
+  eyebrow: "8-dars · Uyga vazifa",
+  title: "Sikllar chuqurroq: break, continue, ichma-ich sikllar",
+  reportTitle: "JavaScript · 8-dars uyga vazifasi",
+  intro: "Avval testni yeching (har bir savolga bitta urinish), keyin 6 ta masalani bajaring. Oxirida <b>Natija va yuborish</b> bo'limida natijani nusxalab, o'qituvchiga Telegram orqali yuboring.",
+  quiz: [
+    { q: "Bu kod nima chiqaradi?", code: "for (let i = 1; i <= 5; i++) {\n  if (i === 3) break;\n  console.log(i);\n}",
+      options: ["1, 2","1, 2, 3","1, 2, 4, 5","1, 2, 3, 4, 5"], answer: 0,
+      explain: "<code>i</code> 3 bo'lganda <code>break</code> siklni tugatadi. 3 chiqmaydi. Natija: 1, 2." },
+    { q: "Bu kod nima chiqaradi?", code: "for (let i = 1; i <= 5; i++) {\n  if (i === 3) continue;\n  console.log(i);\n}",
+      options: ["1, 2","1, 2, 3, 4, 5","1, 2, 4, 5","4, 5"], answer: 2,
+      explain: "<code>continue</code> faqat 3 ning aylanishini o'tkazadi. Sikl davom etadi: 1, 2, 4, 5." },
+    { q: "<code>break</code> va <code>continue</code> ning farqi nima?",
+      options: ["Farqi yo'q","<code>break</code> o'tkazadi, <code>continue</code> tugatadi","<code>break</code> siklni tugatadi, <code>continue</code> bitta aylanishni o'tkazadi","<code>continue</code> faqat <code>while</code> da ishlaydi"], answer: 2,
+      explain: "<code>break</code> — siklni butunlay to'xtatadi. <code>continue</code> — joriy aylanishni o'tkazib, keyingisiga o'tadi." },
+    { q: "Bu kod nima chiqaradi?", code: "let k = 10;\ndo {\n  console.log(k);\n  k++;\n} while (k < 5);",
+      options: ["Hech narsa","10","10, 11","Cheksiz sikl"], answer: 1,
+      explain: "<code>do...while</code> tanani avval bir marta bajaradi. Keyin <code>11 &lt; 5</code> noto'g'ri — sikl tugaydi. Faqat 10 chiqadi." },
+    { q: "Bu kod nima chiqaradi?", code: "let k = 10;\nwhile (k < 5) {\n  console.log(k);\n  k++;\n}",
+      options: ["10","Hech narsa","10, 11","Cheksiz sikl"], answer: 1,
+      explain: "<code>while</code> avval shartni tekshiradi. <code>10 &lt; 5</code> noto'g'ri — tana bir marta ham ishlamaydi." },
+    { q: "Bu kod nechta qator chiqaradi?", code: "for (let i = 1; i <= 3; i++) {\n  for (let j = 1; j <= 4; j++) {\n    console.log(i, j);\n  }\n}",
+      options: ["7","3","4","12"], answer: 3,
+      explain: "Tashqi sikl 3 marta, har safar ichki sikl 4 marta aylanadi. 3 × 4 = 12." },
+    { q: "Bu kod <code>n</code> ni nechaga o'zgartiradi?", code: "let n = 0;\nfor (let i = 1; i <= 3; i++) {\n  for (let j = 1; j <= 3; j++) {\n    if (j === 2) break;\n    n++;\n  }\n}\nconsole.log(n);",
+      options: ["9","3","1","6"], answer: 1,
+      explain: "<code>break</code> faqat ichki siklni to'xtatadi. Har safar ichki sikl faqat <code>j = 1</code> da <code>n++</code> qiladi. Tashqi sikl 3 marta: n = 3." },
+    { q: "Bu kod nima uchun xato?", code: "let i = 0;\nwhile (i < 5) {\n  if (i === 2) {\n    continue;\n  }\n  console.log(i);\n  i++;\n}",
+      options: ["<code>continue</code> <code>while</code> da ishlamaydi","<code>i === 2</code> noto'g'ri yozilgan","<code>i++</code> ni olib tashlash kerak","<code>i</code> 2 da qotib qoladi, sikl cheksiz"], answer: 3,
+      explain: "<code>i</code> 2 bo'lganda <code>continue</code> <code>i++</code> ga yetkazmaydi. <code>i</code> doim 2, sikl cheksiz. <code>i++</code> ni <code>continue</code> dan oldin yozish kerak." },
+    { q: "Bu kod qanday natija beradi?", code: "for (let i = 1; i <= 3; i++) {\n  let qator = \"\";\n  for (let j = 1; j <= i; j++) {\n    qator = qator + \"*\";\n  }\n  console.log(qator);\n}",
+      options: ["<code>*</code>, <code>**</code>, <code>***</code> (alohida qatorlarda)","<code>***</code> (3 marta)","<code>*  *  *</code> (bitta qatorda)","<code>***</code> (bir marta)"], answer: 0,
+      explain: "<code>i</code>-qatorda ichki sikl <code>i</code> marta aylanadi. Shuning uchun 1, 2, 3 ta yulduzcha: piramida." },
+    { q: "FizzBuzz da <code>i % 15 === 0</code> nega <b>birinchi</b> tekshiriladi?",
+      options: ["15 eng katta son bo'lgani uchun","<code>%</code> faqat 15 bilan ishlaydi","Aks holda 15 uchun faqat <code>Fizz</code> chiqib qoladi","Tartibning ahamiyati yo'q"], answer: 2,
+      explain: "15 ham 3 ga, ham 5 ga bo'linadi. Agar <code>i % 3</code> oldin tekshirilsa, <code>FizzBuzz</code> o'rniga <code>Fizz</code> chiqadi." }
+  ],
+  tasks: [
+    {
+      id: "xato-top",
+      title: "Xatoni top va tuzat",
+      text: `<p>Bu kod 1 dan 6 gacha sonlarni chiqarishi kerak, lekin <b>3 ni o'tkazib yuborishi</b> kerak: <code>1, 2, 4, 5, 6</code>. Hozir u noto'g'ri ishlayapti. Xatoni toping, tuzating:</p>`,
+      expect: "1\n2\n4\n5\n6",
+      starter: `for (let i = 1; i <= 6; i++) {\n  if (i === 3) {\n    break;\n  }\n  console.log(i);\n}\n`,
+      hint: `<p>Biz 3 ni <b>o'tkazmoqchimiz</b>, siklni tugatmoqchi emasmiz. Qaysi so'z shuni qiladi?</p>`,
+      check(h){
+        if (h.logs.join(",") !== "1,2,4,5,6") return "Kutilgan: <code>1, 2, 4, 5, 6</code>. <code>break</code> hammasini to'xtatadi — o'tkazish uchun boshqa so'z kerak.";
+        return true;
+      }
+    },
+    {
+      id: "uch-yulduz",
+      title: "Teskari piramida",
+      text: `<p>Teskari piramida chizing (4 qator):</p>
+             <pre>****\n***\n**\n*</pre>`,
+      expect: "****\n***\n**\n*",
+      starter: ``,
+      hint: `<p>Tashqi sikl <code>i</code> 4 dan 1 gacha kamaysin (<code>i--</code>). Ichki sikl <code>i</code> marta yulduzcha qo'shsin.</p>`,
+      check(h){
+        if (h.count(/\bfor\s*\(|\bwhile\s*\(/) < 2) return "Ichma-ich sikl ishlating (ikkita sikl).";
+        const k = ["****","***","**","*"];
+        if (h.logs.length !== 4) return "4 qator kutilgan edi, " + h.logs.length + " ta chiqdi.";
+        for (let n = 0; n < 4; n++) if (h.logs[n] !== k[n]) return (n+1) + "-qator: <code>" + k[n] + "</code> kutilgan edi.";
+        return true;
+      }
+    },
+    {
+      id: "birinchi-bolinuvchi",
+      title: "Birinchi 7 ga bo'linadigan son",
+      text: `<p>50 dan boshlab sonlarni tekshiring. <b>Birinchi</b> 7 ga qoldiqsiz bo'linadigan sonni toping (<code>break</code> bilan to'xtating), <code>son</code> ga saqlang va chiqaring:</p>
+             <pre>56</pre>`,
+      expect: "56",
+      starter: `let son = 0;\n`,
+      vars: ["son"],
+      hint: `<p><code>for (let i = 50; i &lt;= 100; i++)</code>. Ichida: <code>if (i % 7 === 0) { son = i; break; }</code>. Natijani sikldan keyin chiqaring.</p>`,
+      check(h){
+        if (!h.has(/\bbreak\b/)) return "<code>break</code> dan foydalaning.";
+        if (h.v("son") !== 56) return "<code>son</code> 56 bo'lishi kerak (50 dan keyingi birinchi: 7 × 8).";
+        if (h.logs.length !== 1 || h.logs[0] !== "56") return "Natijani bir marta chiqaring: <code>56</code>.";
+        return true;
+      }
+    },
+    {
+      id: "ko-jadval",
+      title: "Kichik ko'paytirish jadvali",
+      text: `<p>Ichma-ich sikl bilan 1 dan 3 gacha sonlarning ko'paytma jadvalini chiqaring. Har qator: <code>i x j = natija</code>. Jami 9 qator, birinchi 3 tasi:</p>
+             <pre>1 x 1 = 1\n1 x 2 = 2\n1 x 3 = 3\n2 x 1 = 2\n...</pre>`,
+      expect: "1 x 1 = 1\n1 x 2 = 2\n1 x 3 = 3\n2 x 1 = 2\n...\n3 x 3 = 9",
+      starter: ``,
+      hint: `<p>Tashqi <code>i</code> 1..3, ichki <code>j</code> 1..3. Ichida: <code>console.log(\`\${i} x \${j} = \${i * j}\`);</code></p>`,
+      check(h){
+        if (h.count(/\bfor\s*\(|\bwhile\s*\(/) < 2) return "Ichma-ich sikl ishlating.";
+        if (h.logs.length !== 9) return "9 qator kutilgan edi, " + h.logs.length + " ta chiqdi.";
+        let n = 0;
+        for (let i = 1; i <= 3; i++) for (let j = 1; j <= 3; j++) {
+          const k = `${i} x ${j} = ${i*j}`;
+          if (h.logs[n] !== k) return (n+1) + "-qator: <code>" + k + "</code> kutilgan edi.";
+          n++;
+        }
+        return true;
+      }
+    },
+    {
+      id: "avtobus",
+      title: "Avtobus bekatlari",
+      text: `<p>Avtobus 1 dan 8 gacha bekatlarda to'xtaydi, lekin <b>4-bekatda to'xtamaydi</b> (o'tkazib yuboradi). Har to'xtash uchun <code>Bekat 1</code>, <code>Bekat 2</code> ... shaklida chiqaring. <code>continue</code> ishlating:</p>
+             <pre>Bekat 1\nBekat 2\nBekat 3\nBekat 5\n...\nBekat 8</pre>`,
+      expect: "Bekat 1\nBekat 2\nBekat 3\nBekat 5\nBekat 6\nBekat 7\nBekat 8",
+      starter: ``,
+      hint: `<p>Siklda: <code>if (i === 4) { continue; }</code>, keyin <code>console.log("Bekat " + i);</code></p>`,
+      check(h){
+        if (!h.has(/\bcontinue\b/)) return "<code>continue</code> dan foydalaning.";
+        if (h.logs.join("|") !== "Bekat 1|Bekat 2|Bekat 3|Bekat 5|Bekat 6|Bekat 7|Bekat 8") return "Kutilgan: <code>Bekat 1, 2, 3, 5, 6, 7, 8</code> (har biri alohida qatorda, 4 yo'q).";
+        return true;
+      }
+    },
+    {
+      id: "sakkiz-satr",
+      title: "Sonlar uchburchagi",
+      text: `<p>Quyidagini chiqaring: <i>i</i>-qatorda <code>i</code> soni <i>i</i> marta, probel bilan ajratilgan:</p>
+             <pre>1\n2 2\n3 3 3\n4 4 4 4</pre>`,
+      expect: "1\n2 2\n3 3 3\n4 4 4 4",
+      starter: ``,
+      hint: `<p>Piramida kabi: ichki siklda <code>qator = qator + i + " ";</code> (har sondan keyin probel). Natijani chiqargandan keyin ortiqcha probel avtomatik olib tashlanadi.</p>`,
+      check(h){
+        if (h.count(/\bfor\s*\(|\bwhile\s*\(/) < 2) return "Ichma-ich sikl ishlating.";
+        const k = ["1","2 2","3 3 3","4 4 4 4"];
+        if (h.logs.length !== 4) return "4 qator kutilgan edi, " + h.logs.length + " ta chiqdi.";
+        for (let n = 0; n < 4; n++) if (h.logs[n] !== k[n]) return (n+1) + "-qator: <code>" + k[n] + "</code> kutilgan edi.";
+        return true;
+      }
+    }
+  ]
+};
+
+</script>
+<script>
+(function(){
+const L = window.LAB;
+const isHW = L.mode === "uyga-vazifa";
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- state ---------- */
+let S = {code:{}, done:{}, fails:{}, quiz:{}, name:"", withCode:true, view:null};
+try { const raw = localStorage.getItem(L.storageKey); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
+const save = () => { try { localStorage.setItem(L.storageKey, JSON.stringify(S)); } catch(e){} };
+
+const views = [];
+if (L.quiz && L.quiz.length) views.push({id:"test", kind:"quiz", label:"Test", short:"T"});
+L.tasks.forEach((t,i) => views.push({id:t.id, kind:"task", task:t, label:t.title, short:String(i+1)}));
+if (isHW) views.push({id:"natija", kind:"result", label:"Natija va yuborish", short:"✓"});
+if (!S.view || !views.find(v => v.id === S.view)) S.view = views[0].id;
+
+/* ---------- header ---------- */
+$("#eyebrow").textContent = L.eyebrow;
+$("#title").textContent = L.title;
+$("#intro").innerHTML = L.intro;
+
+function quizScore(){ return (L.quiz||[]).reduce((n,q,i) => n + (S.quiz[i] === q.answer ? 1 : 0), 0); }
+function quizAnswered(){ return Object.keys(S.quiz).length; }
+function tasksDone(){ return L.tasks.filter(t => S.done[t.id]).length; }
+
+function renderMeter(){
+  const segs = $("#segs"); segs.innerHTML = "";
+  L.tasks.forEach(t => { const i = document.createElement("i"); if (S.done[t.id]) i.className = "on"; if (S.view === t.id) i.classList.add("cur"); i.title = t.title; segs.appendChild(i); });
+  $("#meterText").innerHTML = `<b>${tasksDone()} / ${L.tasks.length}</b> masala bajarildi`;
+  $("#meterRight").textContent = L.quiz ? `Test: ${quizScore()}/${L.quiz.length}` : "";
+  const all = tasksDone() === L.tasks.length && (!L.quiz || quizAnswered() === L.quiz.length);
+  $("#celebrate").innerHTML = all ? `<div class="celebrate"><b>Barakalla! Hammasi bajarildi.</b>${isHW ? "Endi “Natija va yuborish” bo'limida natijani nusxalab, o'qituvchiga yuboring." : "Bugungi amaliyotni to'liq yakunladingiz. Qiyinroq narsa xohlasangiz, kodlaringizni o'zgartirib tajriba qiling."}</div>` : "";
+}
+
+function renderRail(){
+  const r = $("#rail"); r.innerHTML = "";
+  let lastGroup = null;
+  views.forEach(v => {
+    const group = v.kind === "quiz" ? "Test" : v.kind === "task" ? "Masalalar" : "Yakun";
+    if (group !== lastGroup) { const h = document.createElement("div"); h.className = "rail-h"; h.textContent = group; r.appendChild(h); lastGroup = group; }
+    const b = document.createElement("button");
+    let cls = "";
+    if (v.kind === "task") cls = S.done[v.id] ? "done" : (S.fails[v.id] ? "tried" : "");
+    if (v.kind === "quiz" && L.quiz && quizAnswered() === L.quiz.length) cls = "done";
+    b.className = cls;
+    b.setAttribute("aria-current", S.view === v.id ? "true" : "false");
+    b.innerHTML = `<span class="num">${S.done[v.id] ? "✓" : esc(v.short)}</span><span class="lbl">${esc(v.label)}</span>`;
+    b.onclick = () => go(v.id);
+    r.appendChild(b);
+  });
+}
+
+function go(id){ S.view = id; save(); render(); const m = $("#main"); if (m.getBoundingClientRect().top < 0) m.scrollIntoView({block:"start"}); }
+function render(){ renderRail(); renderMeter(); const v = views.find(x => x.id === S.view); ({quiz:renderQuiz, task:renderTask, result:renderResult})[v.kind](v); }
+
+/* ---------- runner (Web Worker from blob, isolated + timeout) ---------- */
+function __fmt(v){
+  if (typeof v === "string") return v;
+  if (v === undefined) return "undefined";
+  if (v === null) return "null";
+  if (typeof v === "function") return "ƒ " + (v.name || "") + "()";
+  if (Array.isArray(v)) return "[" + v.map(x => typeof x === "string" ? JSON.stringify(x) : __fmt(x)).join(", ") + "]";
+  if (typeof v === "object") { try { return JSON.stringify(v); } catch(e) { return String(v); } }
+  return String(v);
+}
+function run(code, vars){
+  const head = [
+    "const __fmt = " + __fmt.toString() + ";",
+    "const __send = (t, v) => { try { postMessage({t, v}); } catch(e) { postMessage({t, v: String(v)}); } };",
+    "self.console = { log: (...a) => __send('log', a.map(__fmt).join(' ')), info: (...a) => __send('log', a.map(__fmt).join(' ')), warn: (...a) => __send('log', a.map(__fmt).join(' ')), error: (...a) => __send('log', a.map(__fmt).join(' ')) };",
+    "self.alert = m => __send('log', '[alert] ' + __fmt(m)); self.prompt = () => null;",
+    "const __p = f => { try { const v = f(); return {ok: 1, type: typeof v, v: typeof v === 'function' ? '[function]' : v}; } catch(e) { return {ok: 0}; } };",
+    "try {"
+  ];
+  const offset = head.join("\n").split("\n").length;
+  const probe = (vars||[]).map(n => JSON.stringify(n) + ": __p(() => " + n + ")").join(", ");
+  const src = head.join("\n") + "\n" + code + "\n;__send('vars', {" + probe + "});\n} catch (__e) { __send('err', {name: __e && __e.name, msg: __e && __e.message, stack: String(__e && __e.stack || '')}); }\n__send('done', 1);";
+  return new Promise(resolve => {
+    const res = {logs:[], error:null, vars:{}, timeout:false};
+    let url, w, timer;
+    const finish = () => { clearTimeout(timer); try { w.terminate(); } catch(e){} URL.revokeObjectURL(url); resolve(res); };
+    try {
+      url = URL.createObjectURL(new Blob([src], {type:"text/javascript"}));
+      w = new Worker(url);
+    } catch(e) { res.error = {name:"Error", msg:"Brauzer kodni ishga tushira olmadi: " + e.message}; resolve(res); return; }
+    w.onmessage = ev => {
+      const {t, v} = ev.data;
+      if (t === "log") { if (res.logs.length < 500) res.logs.push(String(v)); }
+      else if (t === "vars") res.vars = v || {};
+      else if (t === "err") {
+        let line = null; const m = /(?:blob:[^\s)]*?|<anonymous>):(\d+):(\d+)/.exec(v.stack || "");
+        if (m) line = +m[1] - offset;
+        res.error = {name:v.name, msg:v.msg, line: line > 0 ? line : null};
+      }
+      else if (t === "done") finish();
+    };
+    w.onerror = ev => {
+      ev.preventDefault();
+      const raw = String(ev.message || "SyntaxError");
+      const mm = /(\w*Error):\s*(.*)$/.exec(raw);
+      const line = ev.lineno ? ev.lineno - offset : null;
+      res.error = {name: mm ? mm[1] : "SyntaxError", msg: mm ? mm[2] : raw, line: line > 0 ? line : null};
+      finish();
+    };
+    timer = setTimeout(() => { res.timeout = true; res.error = {name:"Timeout", msg:"Kod 2 soniyadan ko'p ishladi"}; finish(); }, 2000);
+  });
+}
+
+function explain(err){
+  const m = err.msg || "";
+  let r;
+  if (err.name === "Timeout") return "Kod juda uzoq ishladi va to'xtatildi. Cheksiz takrorlanish bo'lmasin.";
+  if ((r = /^(\S+) is not defined/.exec(m)) || (r = /^(\S+) is undefined$/.exec(m)) || (r = /can't find variable: (\S+)/i.exec(m)))
+    return `<code>${esc(r[1])}</code> degan o'zgaruvchi topilmadi. Nomi to'g'ri yozilganmi? Katta-kichik harf ham muhim: <code>ism</code> va <code>Ism</code> ikki xil narsa. Yoki uni <code>let</code>/<code>const</code> bilan yaratish esdan chiqqanmi?`;
+  if (/constant variable|assignment to const|invalid assignment to const|read-only/i.test(m))
+    return "<code>const</code> bilan yaratilgan o'zgaruvchining qiymatini o'zgartirib bo'lmaydi. Qiymat o'zgarishi kerak bo'lsa, uni <code>let</code> bilan yarating.";
+  if (/has already been declared|redeclaration/i.test(m))
+    return "Bu nomdagi o'zgaruvchi allaqachon bor. Bir nomni <code>let</code>/<code>const</code> bilan ikki marta yaratib bo'lmaydi. Qiymatini o'zgartirish uchun shunchaki <code>nom = yangiQiymat</code> yozing.";
+  if (/Missing initializer/i.test(m)) return "<code>const</code> yaratilayotganda darhol qiymat berilishi shart: <code>const a = 5;</code>";
+  if (/before initialization|can't access lexical/i.test(m)) return "O'zgaruvchi yaratilishidan oldin ishlatilyapti. <code>let</code>/<code>const</code> qatorini yuqoriroqqa ko'chiring.";
+  if (/is not a function/i.test(m)) return "Bu narsa funksiya emas, uni <code>()</code> bilan chaqirib bo'lmaydi. Nomini tekshiring: <code>console.log</code>.";
+  if (/Invalid or unexpected token|unterminated string|unescaped line break|string literal/i.test(m))
+    return "Kodda kutilmagan belgi bor. Ko'pincha sababi: matnning qo'shtirnog'i yopilmagan (<code>\"Salom</code> → <code>\"Salom\"</code>) yoki ochilgan va yopilgan qo'shtirnoqlar har xil.";
+  if (/missing \) after argument list|missing \)/i.test(m))
+    return "Qavs yoki vergul yetishmayapti. <code>console.log(...)</code> ichidagi qiymatlar vergul bilan ajratiladi va oxirida qavs yopiladi.";
+  if (/Unexpected end of input|unexpected end of script/i.test(m)) return "Kod to'satdan tugadi: biror qavs, qo'shtirnoq yoki <code>/* */</code> izoh yopilmagan.";
+  if (/Unexpected number/i.test(m)) return "Kutilmagan son. O'zgaruvchi nomi raqam bilan boshlanmaydi, qiymatlar orasida esa vergul bo'lishi kerak.";
+  if (/Unexpected string/i.test(m)) return "Kutilmagan matn. Ikki qiymat orasida vergul yoki <code>+</code> tushib qolganga o'xshaydi.";
+  if (/Unexpected identifier|unexpected token|expected/i.test(m))
+    return "Kod tushunarsiz so'zga duch keldi. Vergul, qavs yoki qo'shtirnoq tushib qolmaganmi? Oddiy matn izohga (<code>//</code>) aylantirilmaganmi?";
+  return "Xato yuz berdi. Inglizcha xabarni diqqat bilan o'qing: u nima noto'g'ri ekanini aytadi.";
+}
+
+function stripComments(code){
+  let out = "", i = 0, q = null;
+  while (i < code.length){
+    const c = code[i], n = code[i+1];
+    if (q){ out += c; if (c === "\\"){ out += n || ""; i += 2; continue; } if (c === q || (c === "\n" && q !== "`")) q = null; i++; continue; }
+    if (c === '"' || c === "'" || c === "`"){ q = c; out += c; i++; continue; }
+    if (c === "/" && n === "/"){ while (i < code.length && code[i] !== "\n") i++; continue; }
+    if (c === "/" && n === "*"){ const e = code.indexOf("*/", i+2); i = e < 0 ? code.length : e + 2; out += " "; continue; }
+    out += c; i++;
+  }
+  return out;
+}
+
+function helpers(r, raw){
+  const code = stripComments(raw);
+  const trimmed = r.logs.map(s => s.trim());
+  return {
+    raw, code, logs: trimmed,
+    logHas: s => trimmed.includes(String(s)),
+    logIncludes: s => trimmed.some(l => l.includes(String(s))),
+    logLike: s => trimmed.some(l => l.toLowerCase().replace(/[^a-z0-9ʻ'‘’]/g,"") === String(s).toLowerCase().replace(/[^a-z0-9ʻ'‘’]/g,"")),
+    count: re => (code.match(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g")) || []).length,
+    has: re => re.test(code),
+    def: n => !!(r.vars[n] && r.vars[n].ok),
+    v: n => r.vars[n] && r.vars[n].ok ? r.vars[n].v : undefined,
+    type: n => r.vars[n] && r.vars[n].ok ? r.vars[n].type : "yo'q"
+  };
+}
+
+/* ---------- task view ---------- */
+function lineNums(ta, gut){ const n = ta.value.split("\n").length; let s = ""; for (let i=1;i<=n;i++) s += i + "\n"; gut.textContent = s; ta.style.height = "auto"; ta.style.height = Math.max(220, ta.scrollHeight) + "px"; }
+
+function renderTask(v){
+  const t = v.task, idx = L.tasks.indexOf(t);
+  const code = S.code[t.id] != null ? S.code[t.id] : (t.starter || "");
+  const m = $("#main");
+  m.innerHTML = `
+  <article class="card">
+    <div class="task-h"><span class="tag">${idx+1}-masala / ${L.tasks.length}</span><h2>${esc(t.title)}</h2>${S.done[t.id] ? '<span class="pill">Bajarildi</span>' : ""}</div>
+    <div class="desc">${t.text}</div>
+    ${t.expect ? `<div class="expect"><h3>Kutilgan natija</h3><pre>${esc(t.expect)}</pre></div>` : ""}
+    <div class="bench">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>masala-${idx+1}.js</span></div>
+      <div class="ed"><div class="gut" aria-hidden="true"></div><textarea class="code" id="code-${esc(t.id)}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kod muharriri"></textarea></div>
+      <div class="actions">
+        <button class="btn run" id="runBtn">▶ Ishga tushirish<kbd>Ctrl+Enter</kbd></button>
+        <button class="btn" id="hintBtn">Yordam</button>
+        <button class="btn" id="resetBtn">Boshidan</button>
+        <span id="resetAsk" hidden style="display:flex;gap:8px;align-items:center;font:13px var(--f-body)">Kod o'chiriladi. <button class="btn" id="resetYes">Ha, boshidan</button><button class="btn" id="resetNo">Yo'q</button></span>
+      </div>
+      <div class="out" id="out"><div class="out-h">Konsol</div><div class="ln muted">Kodni yozing va “Ishga tushirish” tugmasini bosing.</div></div>
+    </div>
+    <div id="verdict"></div>
+    <div id="hint"></div>
+  </article>`;
+  const ta = $("textarea.code", m), gut = $(".gut", m);
+  ta.value = code; lineNums(ta, gut);
+  ta.addEventListener("input", () => { S.code[t.id] = ta.value; save(); lineNums(ta, gut); });
+  ta.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); doRun(); return; }
+    if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); const s = ta.selectionStart; ta.setRangeText("  ", s, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); }
+  });
+  $("#runBtn").onclick = doRun;
+  $("#hintBtn").onclick = () => showHint(t, true);
+  $("#resetBtn").onclick = () => { $("#resetAsk").hidden = false; };
+  $("#resetNo").onclick = () => { $("#resetAsk").hidden = true; };
+  $("#resetYes").onclick = () => { ta.value = t.starter || ""; S.code[t.id] = ta.value; save(); lineNums(ta, gut); $("#resetAsk").hidden = true; ta.focus(); };
+  if (S.done[t.id]) $("#verdict").innerHTML = `<div class="verdict ok"><b>Bu masala bajarilgan ✓</b><span>Xohlasangiz kodni o'zgartirib, qayta sinab ko'rishingiz mumkin.</span></div>`;
+
+  async function doRun(){
+    const btn = $("#runBtn"); btn.disabled = true;
+    const r = await run(ta.value, t.vars);
+    btn.disabled = false;
+    const out = $("#out");
+    let html = `<div class="out-h">Konsol</div>`;
+    if (!r.logs.length && !r.error) html += `<div class="ln muted">(hech narsa chiqmadi)</div>`;
+    r.logs.forEach(l => { html += `<div class="ln${/^-?\d+(\.\d+)?$/.test(l) ? " num-v" : ""}">${esc(l)}</div>`; });
+    if (r.error) html += `<div class="ln err">${esc(r.error.name)}: ${esc(r.error.msg)}${r.error.line ? ` <span style="opacity:.7">(${r.error.line}-qator)</span>` : ""}</div>`;
+    out.innerHTML = html;
+
+    let ok = false, msg = "";
+    if (r.error && !t.allowError){
+      msg = (r.error.line ? `<b style="font-size:15px">${r.error.line}-qatorda xato.</b> ` : "") + explain(r.error);
+    } else {
+      const h = helpers(r, ta.value);
+      let res;
+      try { res = t.check(h, r); } catch(e){ res = "Tekshirishda muammo: " + e.message; }
+      if (res === true) ok = true;
+      else msg = res || (r.logs.length ? "Natija kutilganidek emas. Topshiriqni qayta o'qing." : "Hech narsa chiqmadi. <code>console.log()</code> ishlatdingizmi?");
+    }
+    const vd = $("#verdict");
+    if (ok){
+      const first = !S.done[t.id];
+      S.done[t.id] = true; save();
+      const next = views[views.findIndex(x => x.id === t.id) + 1];
+      vd.innerHTML = `<div class="verdict ok"><b>To'g'ri! ✓</b><span>${t.success || "Ajoyib, davom etamiz."}</span>${next ? `<button class="lbtn primary next" id="nextBtn">Keyingisi: ${esc(next.label)} →</button>` : ""}</div>`;
+      if (next) $("#nextBtn").onclick = () => go(next.id);
+      if (first){ renderRail(); renderMeter(); const p = $(".task-h", m); if (!$(".pill", p)) p.insertAdjacentHTML("beforeend", '<span class="pill">Bajarildi</span>'); }
+    } else {
+      S.fails[t.id] = (S.fails[t.id] || 0) + 1; save(); renderRail();
+      vd.innerHTML = `<div class="verdict bad"><b>Hali emas</b><span>${msg}</span></div>`;
+      if (S.fails[t.id] >= 2 && !$("#hint").innerHTML) showHint(t, false);
+    }
+  }
+}
+
+function showHint(t, force){
+  const el = $("#hint");
+  const canSol = !isHW && t.solution && (S.fails[t.id] || 0) >= 2;
+  let html = `<div class="hint"><b>Yordam</b>${t.hint}`;
+  if (canSol) html += `<div class="row"><button class="lbtn" id="solBtn">Yechimni ko'rsatish</button></div><div class="sol" id="sol" hidden><pre>${esc(t.solution)}</pre></div>`;
+  else if (!isHW && t.solution) html += `<p class="note" style="margin:8px 0 0">Yechim 2 marta urinib ko'rgandan keyin ochiladi.</p>`;
+  html += `</div>`;
+  if (force || !el.innerHTML) el.innerHTML = html;
+  const sb = $("#solBtn"); if (sb) sb.onclick = () => { $("#sol").hidden = false; sb.remove(); };
+}
+
+/* ---------- quiz view ---------- */
+function renderQuiz(){
+  const m = $("#main");
+  let html = `<article class="card"><div class="task-h"><span class="tag">${L.quiz.length} ta savol · har biriga bitta urinish</span><h2>Test</h2></div>`;
+  L.quiz.forEach((q, i) => {
+    const ans = S.quiz[i];
+    html += `<section class="q" data-i="${i}"><p class="q-t"><span class="num">${i+1}</span><span>${q.q}</span></p>${q.code ? `<pre>${esc(q.code)}</pre>` : ""}<div class="opts">`;
+    q.options.forEach((o, j) => {
+      let cls = "";
+      if (ans != null){ if (j === q.answer) cls = "right"; else if (j === ans) cls = "wrong"; }
+      html += `<button class="opt ${cls}" data-j="${j}" ${ans != null ? "disabled" : ""}>${o}</button>`;
+    });
+    html += `</div>${ans != null ? `<p class="explain">${ans === q.answer ? "✓ To'g'ri. " : "✕ Noto'g'ri. "}${q.explain || ""}</p>` : ""}</section>`;
+  });
+  const done = quizAnswered() === L.quiz.length;
+  html += done ? `<div class="verdict ok"><b>Test yakunlandi: ${quizScore()} / ${L.quiz.length}</b><span>Endi masalalarga o'ting.</span><button class="lbtn primary next" id="toTasks">1-masalaga o'tish →</button></div>` : "";
+  html += `</article>`;
+  m.innerHTML = html;
+  m.querySelectorAll(".opt:not([disabled])").forEach(b => b.onclick = () => {
+    const i = +b.closest(".q").dataset.i; S.quiz[i] = +b.dataset.j; save(); renderQuiz(); renderRail(); renderMeter();
+    const sec = m.querySelector(`.q[data-i="${i}"]`); if (sec) sec.querySelector(".opt").focus({preventScroll:true});
+  });
+  const tt = $("#toTasks"); if (tt) tt.onclick = () => go(L.tasks[0].id);
+}
+
+/* ---------- result view (homework) ---------- */
+function hashOf(s){ let h = 2166136261; for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase().slice(0,6); }
+function report(){
+  const d = new Date(), date = `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`;
+  const lines = [];
+  lines.push(`📘 ${L.reportTitle}`);
+  lines.push(`O'quvchi: ${S.name.trim() || "(ism yozilmagan)"}`);
+  lines.push(`Sana: ${date}`);
+  if (L.quiz) lines.push(`Test: ${quizScore()}/${L.quiz.length}`);
+  lines.push(`Masalalar: ${tasksDone()}/${L.tasks.length}`);
+  L.tasks.forEach((t,i) => lines.push(`  ${S.done[t.id] ? "✅" : "❌"} ${i+1}. ${t.title}`));
+  const core = lines.join("\n");
+  let txt = core + `\nTekshiruv kodi: ${hashOf(core)}`;
+  if (S.withCode){
+    L.tasks.forEach((t,i) => { const c = (S.code[t.id] || "").trim(); if (c && c !== (t.starter||"").trim()) txt += `\n\n--- ${i+1}. ${t.title} ---\n${c}`; });
+  }
+  return txt;
+}
+function renderResult(){
+  const m = $("#main");
+  m.innerHTML = `<article class="card">
+    <div class="task-h"><h2>Natija va yuborish</h2></div>
+    <div class="field"><label for="stuName">Ism va familiyangiz</label><input id="stuName" autocomplete="name" placeholder="Masalan: Aziza Karimova" value="${esc(S.name)}"></div>
+    <div class="stats">
+      ${L.quiz ? `<div class="stat"><small>Test</small><strong>${quizScore()} / ${L.quiz.length}</strong></div>` : ""}
+      <div class="stat"><small>Masalalar</small><strong>${tasksDone()} / ${L.tasks.length}</strong></div>
+    </div>
+    <label class="check"><input type="checkbox" id="withCode" ${S.withCode ? "checked" : ""}> Yozgan kodlarimni ham qo'shish</label>
+    <div class="row"><button class="lbtn primary" id="copyBtn">Natijani nusxalash</button><span class="note" id="copyMsg" aria-live="polite"></span></div>
+    <textarea class="report" id="report" readonly aria-label="Natija matni"></textarea>
+    <p class="note">Nusxalangan matnni o'qituvchingizga Telegram orqali yuboring. Natijalar faqat shu brauzerda saqlanadi.</p>
+    <div class="row" style="margin-top:24px"><button class="lbtn danger" id="wipeBtn">Hamma javoblarni o'chirish</button><span id="wipeAsk" hidden class="row" style="margin:0">Test va kodlar o'chadi. <button class="lbtn danger" id="wipeYes">Ha, o'chirish</button><button class="lbtn" id="wipeNo">Bekor qilish</button></span></div>
+  </article>`;
+  const upd = () => { $("#report").value = report(); };
+  upd();
+  $("#stuName").addEventListener("input", e => { S.name = e.target.value; save(); upd(); });
+  $("#withCode").addEventListener("change", e => { S.withCode = e.target.checked; save(); upd(); });
+  $("#copyBtn").onclick = () => {
+    const txt = report(), msg = $("#copyMsg");
+    if (!S.name.trim()){ msg.textContent = "Avval ismingizni yozing."; $("#stuName").focus(); return; }
+    const fallback = () => { const r = $("#report"); r.focus(); r.select(); msg.textContent = "Matn belgilandi — Ctrl+C bosing."; };
+    try { navigator.clipboard.writeText(txt).then(() => { msg.textContent = "Nusxalandi! Endi Telegram'ga joylang."; }, fallback); } catch(e){ fallback(); }
+  };
+  $("#wipeBtn").onclick = () => { $("#wipeAsk").hidden = false; };
+  $("#wipeNo").onclick = () => { $("#wipeAsk").hidden = true; };
+  $("#wipeYes").onclick = () => { S = {code:{}, done:{}, fails:{}, quiz:{}, name:S.name, withCode:true, view:views[0].id}; save(); render(); };
+}
+
+render();
+})();
+</script>
