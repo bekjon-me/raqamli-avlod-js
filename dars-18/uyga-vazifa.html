@@ -1,0 +1,703 @@
+<title>JS Uyga vazifa · 18-dars</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lesson header with segmented progress, then task rail + workbench (editor over console). JS-yellow marks progress and the run action. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --surface-2:#E8ECF3; --ink:#121726; --muted:#586178; --line:#D3D9E4;
+  --js:#F0C419; --js-ink:#151515; --focus:#2F55E0;
+  --ok:#11845A; --ok-bg:#E3F4EC; --bad:#C2362B; --bad-bg:#FBE9E7; --warn-bg:#FFF5D6;
+  --code-bg:#11162A; --code-fg:#E2E7F3; --code-muted:#7E89A6; --code-line:#232B45; --code-err:#FF8A80; --code-num:#9CC2FF;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D111C; --surface:#151A28; --surface-2:#1D2334; --ink:#E7EAF2; --muted:#98A1B6; --line:#2B3349;
+  --js:#F0C419; --js-ink:#151515; --focus:#7D9BFF;
+  --ok:#43C58F; --ok-bg:#12291F; --bad:#FF7A6E; --bad-bg:#2E1715; --warn-bg:#2B2410;
+  --code-bg:#0A0E19; --code-line:#1E2538; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0D111C; --surface:#151A28; --surface-2:#1D2334; --ink:#E7EAF2; --muted:#98A1B6; --line:#2B3349;
+  --js:#F0C419; --js-ink:#151515; --focus:#7D9BFF;
+  --ok:#43C58F; --ok-bg:#12291F; --bad:#FF7A6E; --bad-bg:#2E1715; --warn-bg:#2B2410;
+  --code-bg:#0A0E19; --code-line:#1E2538; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+code{font-family:var(--f-mono);font-size:.9em;background:var(--surface-2);padding:.1em .35em;border-radius:4px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.eyebrow{display:flex;gap:10px;align-items:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.jsbadge{display:inline-grid;place-items:end;width:26px;height:26px;background:var(--js);color:var(--js-ink);font:800 12px/1 var(--f-display);padding:0 3px 3px 0;letter-spacing:0;border-radius:3px}
+h1{font-size:clamp(26px,4vw,38px);font-weight:800}
+.intro{color:var(--muted);max-width:62ch;margin:6px 0 0}
+.meter{min-width:220px;flex:0 1 320px}
+.meter-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.meter-label b{color:var(--ink)}
+.segs{display:flex;gap:4px}
+.segs i{flex:1;height:8px;border-radius:2px;background:var(--surface-2);border:1px solid var(--line)}
+.segs i.on{background:var(--js);border-color:var(--js)}
+.segs i.cur{outline:2px solid var(--ink);outline-offset:1px}
+
+/* layout */
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:2px}
+.rail-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:12px 10px 4px}
+.rail button{all:unset;cursor:pointer;display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:center;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--ink)}
+.rail button:hover{background:var(--surface-2)}
+.rail button[aria-current="true"]{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.rail button:focus-visible{outline:2px solid var(--focus)}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:600 12px/1 var(--f-mono);border:1px solid var(--line);color:var(--muted);background:var(--surface)}
+.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.tried .num{border-color:var(--bad);color:var(--bad)}
+
+/* task */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
+.task-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:10px}
+.task-h h2{font-size:24px;font-weight:800}
+.tag{font-size:12px;font-weight:600;color:var(--muted);font-family:var(--f-mono)}
+.pill{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+.desc{max-width:72ch}
+.desc p{margin:0 0 10px}
+.desc ul,.desc ol{margin:0 0 10px;padding-left:22px}
+.expect{margin:12px 0 0}
+.expect h3{font:600 12px/1 var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.expect pre{margin:0;background:var(--surface-2);border-radius:6px;padding:10px 12px;font:13px/1.55 var(--f-mono);overflow-x:auto}
+
+.bench{margin-top:18px;border-radius:10px;overflow:hidden;background:var(--code-bg);color:var(--code-fg);border:1px solid var(--code-line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--code-line);font:12px/1 var(--f-mono);color:var(--code-muted)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--code-line)}
+.ed{display:grid;grid-template-columns:44px minmax(0,1fr);min-height:220px}
+.gut{padding:14px 8px 14px 0;text-align:right;font:14px/1.6 var(--f-mono);color:var(--code-muted);user-select:none;white-space:pre;overflow:hidden}
+textarea.code{all:unset;display:block;width:100%;min-height:220px;padding:14px 14px 14px 10px;font:14px/1.6 var(--f-mono);color:var(--code-fg);white-space:pre;overflow-x:auto;overflow-y:hidden;tab-size:2;caret-color:var(--js);resize:none;box-sizing:border-box}
+textarea.code::placeholder{color:var(--code-muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--code-line)}
+.btn{font:600 14px/1 var(--f-body);border-radius:6px;padding:10px 14px;cursor:pointer;border:1px solid var(--code-line);background:transparent;color:var(--code-fg)}
+.btn:hover{background:var(--code-line)}
+.btn.run{background:var(--js);color:var(--js-ink);border-color:var(--js)}
+.btn.run:hover{filter:brightness(1.05)}
+.btn kbd{font:11px/1 var(--f-mono);opacity:.65;margin-left:6px}
+.out{border-top:1px solid var(--code-line);padding:12px 14px 14px;font:13.5px/1.6 var(--f-mono);min-height:84px}
+.out-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--code-muted);margin-bottom:6px;font-family:var(--f-body);font-weight:600}
+.out .ln{white-space:pre-wrap;word-break:break-word;padding-left:16px;position:relative}
+.out .ln::before{content:"›";position:absolute;left:0;color:var(--code-muted)}
+.out .num-v{color:var(--code-num)}
+.out .err{color:var(--code-err)}
+.out .err::before{content:"✕";color:var(--code-err)}
+.out .muted{color:var(--code-muted);padding-left:0}
+.out .muted::before{content:none}
+
+.verdict{margin-top:14px;padding:14px 16px;border-radius:8px;display:grid;gap:4px}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.verdict b{font-family:var(--f-display);font-size:17px}
+.verdict span{color:var(--ink)}
+.verdict .next{justify-self:start;margin-top:6px}
+.hint{margin-top:14px;padding:12px 16px;border-radius:8px;background:var(--warn-bg);border:1px dashed var(--line)}
+.hint b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.sol pre{margin:6px 0 0;background:var(--code-bg);color:var(--code-fg);padding:12px;border-radius:6px;font:13px/1.55 var(--f-mono);overflow-x:auto}
+.lbtn{font:600 14px/1 var(--f-body);border-radius:6px;padding:10px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.lbtn:hover{background:var(--surface-2)}
+.lbtn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbtn.danger{color:var(--bad)}
+
+/* quiz */
+.q{padding:18px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q-t{font-weight:600;margin:0 0 10px;display:flex;gap:10px}
+.q-t .num{flex:none}
+.q pre{margin:0 0 10px 34px;background:var(--code-bg);color:var(--code-fg);padding:10px 12px;border-radius:6px;font:13px/1.55 var(--f-mono);overflow-x:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin-left:34px}
+.opt{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface);font-size:14px;box-sizing:border-box}
+.opt:hover:not([disabled]){border-color:var(--ink)}
+.opt:focus-visible{outline:2px solid var(--focus)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:600}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt code{background:transparent;padding:0}
+.explain{margin:10px 0 0 34px;font-size:14px;color:var(--muted)}
+
+/* result */
+.field{display:grid;gap:6px;max-width:420px;margin-bottom:16px}
+.field label{font-weight:600;font-size:14px}
+.field input{font:15px/1.4 var(--f-body);padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 18px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:12px 16px;min-width:150px}
+.stat small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.stat strong{font:800 28px/1.2 var(--f-display);font-variant-numeric:tabular-nums}
+.report{width:100%;min-height:200px;font:13px/1.55 var(--f-mono);padding:12px;border-radius:6px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.check{display:flex;gap:8px;align-items:center;font-size:14px}
+.note{font-size:13px;color:var(--muted)}
+.celebrate{margin-bottom:18px;padding:14px 18px;border-radius:10px;background:var(--js);color:var(--js-ink);font-weight:600}
+.celebrate b{font-family:var(--f-display);font-size:18px;display:block}
+
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail-h{display:none}
+  .rail button{display:block;padding:6px;flex:none;border:1px solid var(--line);background:var(--surface)}
+  .rail .lbl{display:none}
+  .card{padding:16px}
+  .opts,.explain{margin-left:0}
+  .q pre{margin-left:0}
+}
+@media (prefers-reduced-motion:no-preference){.verdict{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(4px);opacity:.4}}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow"><span class="jsbadge">JS</span><span id="eyebrow"></span></div>
+      <h1 id="title"></h1>
+      <p class="intro" id="intro"></p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div class="meter-label"><span id="meterText"></span><span id="meterRight"></span></div>
+      <div class="segs" id="segs"></div>
+    </div>
+  </header>
+  <div id="celebrate"></div>
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Topshiriqlar"></nav>
+    <main id="main" style="min-width:0"></main>
+  </div>
+</div>
+
+<script>
+// Laboratoriya dvigateli kodni DOM'siz muhitda ishga tushiradi, shuning uchun har bir masalada kichik
+// "sahifa modeli" beriladi: soxta document (createElement, append, remove, classList) va yordamchilar.
+const MODEL_FN = function (els) {
+  const mk = (tag, text, cls) => {
+    const e = { tagName: String(tag).toUpperCase(), textContent: text || "", value: "", style: {}, children: [], parentElement: null, _h: {}, _cls: (cls || []).slice(),
+      addEventListener(t, f) { if (typeof f === "function") (this._h[t] = this._h[t] || []).push(f); },
+      append(...n) { n.forEach(x => { if (x.parentElement) x.remove(); x.parentElement = this; this.children.push(x); }); },
+      remove() { const p = this.parentElement; if (p) { p.children.splice(p.children.indexOf(this), 1); this.parentElement = null; } } };
+    const l = e._cls;
+    e.classList = { add: (...c) => c.forEach(k => { if (!l.includes(k)) l.push(k); }), remove: (...c) => c.forEach(k => { const i = l.indexOf(k); if (i >= 0) l.splice(i, 1); }),
+      contains: k => l.includes(k), toggle: k => { const i = l.indexOf(k); if (i >= 0) { l.splice(i, 1); return false; } l.push(k); return true; } };
+    return e;
+  };
+  const reg = {}, body = mk("body");
+  Object.entries(els).forEach(([s, d]) => { const e = mk(d.tag || "div", d.text, d.cls); (d.kids || []).forEach(k => e.append(mk(k.tag || "li", k.text, k.cls))); reg[s] = e; body.append(e); });
+  const find = s => { const p = s.split(">"); const e = reg[p[0]]; return p[1] === undefined ? e : e.children[+p[1]]; };
+  return {
+    document: { body, createElement: t => mk(t), querySelector: s => reg[s] || null },
+    yoq: (s, tur) => { const e = find(s), t = tur || "click"; (e._h[t] || []).slice().forEach(f => f({ type: t, target: e })); },
+    yoz: (s, v) => { reg[s].value = v; },
+    nima: s => reg[s].children.map(c => c.textContent + (c._cls.length ? " ." + c._cls.join(".") : "")).join("|"),
+    teg: s => reg[s].children.map(c => c.tagName).join("|"),
+    sinf: s => reg[s]._cls.join(" ")
+  };
+};
+const MODEL = (els) => "// ===== Sahifa modeli (tegmang) =====\n" +
+  "const __M = (" + MODEL_FN.toString() + ")(" + JSON.stringify(els) + ");\n" +
+  "const document = __M.document, __yoq = __M.yoq, __yoz = __M.yoz, __nima = __M.nima, __teg = __M.teg, __sinf = __M.sinf;\n" +
+  "// ===== Shu yerdan pastga yozing =====\n";
+const _Q = (s) => "document.querySelector(" + JSON.stringify(s) + ")";
+const _B = (s, tur) => "__yoq(" + JSON.stringify(s) + (tur ? ", " + JSON.stringify(tur) : "") + ")";
+const _Y = (s, v) => "__yoz(" + JSON.stringify(s) + ", " + JSON.stringify(v) + ")";
+const _C = (...a) => "(" + a.join(", ") + ")";               // ketma-ket bajarib, oxirgisini qaytaradi
+const _N = (s) => "__nima(" + JSON.stringify(s) + ")";
+const _bos = (s, n) => Array(n).fill(_B(s)).join(", ");       // s ni n marta bosish
+const _K = (expr, k) => expr + "/*" + k + "*/";               // bir xil ifodalar to'qnashmasligi uchun belgi
+const _len = (s) => _Q(s) + ".children.length";
+const _inp = (s) => _Q(s) + ".value";
+const _hs = _Q("#hisob") + ".textContent";
+
+// Probalar (tartib muhim — holat to'planib boradi)
+const P1 = { init: _N("#royxat"), a: _C(_B("#qosh"), _B("#qosh"), _K(_N("#royxat"), "a")) };
+const P2 = { n: _N("#royxat"), t: "__teg(\"#royxat\")" };
+const P3 = { n: _N("#royxat") };
+
+const _TXT = _Q("#tugma") + ".textContent";
+const P4 = { init: "__sinf(\"#sahifa\") + '|' + " + _TXT, p1: _C(_B("#tugma"), "__sinf(\"#sahifa\") + '|' + " + _TXT), p2: _C(_B("#tugma"), _K("__sinf(\"#sahifa\") + '|' + " + _TXT, 2)), p3: _C(_B("#tugma"), _K("__sinf(\"#sahifa\") + '|' + " + _TXT, 3)) };
+const _SN = _Q("#soni") + ".textContent";
+const P5 = {
+  init: _SN,
+  a: _C(_Y("#matn", "Non"), _B("#qosh"), _Y("#matn", "Sut"), _B("#qosh"), _SN + " + '|' + " + _N("#royxat")),
+  b: _C(_Y("#matn", "  "), _B("#qosh"), _K(_SN + " + '|' + " + _N("#royxat"), "b")),
+  c: _C(_B("#royxat>0"), _K(_SN + " + '|' + " + _N("#royxat"), "c")),
+  d: _C(_B("#royxat>0"), _K(_SN + " + '|' + " + _N("#royxat"), "d"))
+};
+const _CH = "__sinf(\"#chiroq\")";
+const P6 = { init: _CH, q: _C(_B("#qizil"), _CH + "/*q*/"), y: _C(_B("#yashil"), _CH + "/*y*/"), s: _C(_B("#sariq"), _CH + "/*s*/"), q2: _C(_B("#qizil"), _CH + "/*q2*/") };
+
+window.LAB = {
+  mode: "uyga-vazifa",
+  storageKey: "rajs-d18-uv-v1",
+  pageTitle: "JS Uyga vazifa · 18-dars",
+  eyebrow: "18-dars · Uyga vazifa",
+  title: "Element yaratish va classList",
+  reportTitle: "JavaScript · 18-dars uyga vazifasi",
+  intro: "Avval testni yeching (har bir savolga bitta urinish), keyin 6 ta masalani bajaring. Masalalarda haqiqiy sahifa o'rniga kichik <b>sahifa modeli</b> beriladi (kod boshidagi <code>// Sahifa modeli</code>, unga tegmang): tekshirish paytida u tugmalarni \"bosadi\", inputga matn yozadi va ro'yxatni o'qiydi. Oxirida <b>Natija va yuborish</b> bo'limida natijani nusxalab, o'qituvchiga Telegram orqali yuboring.",
+  quiz: [
+    { q: "<code>document.createElement(\"li\")</code> nima qiladi?",
+      options: ["<code>li</code> ni sahifaga qo'shadi","sahifadagi <code>li</code> ni topadi","yangi <code>li</code> yasaydi, lekin sahifaga hali qo'shmaydi","<code>li</code> ni sahifadan o'chiradi"], answer: 2,
+      explain: "U yangi elementni faqat xotirada yasaydi (qo'lingizdagi LEGO g'isht). Sahifada ko'rinishi uchun <code>append</code> kerak." },
+    { q: "Tugma bosilganda sahifada hech narsa chiqmaydi, xato ham yo'q. Nega?", code: "qosh.addEventListener(\"click\", () => {\n  const li = document.createElement(\"li\");\n  li.textContent = \"Non\";\n});",
+      options: ["<code>li</code> yasaldi, lekin <code>royxat.append(li)</code> yo'q — sahifaga ulanmadi","<code>textContent</code> li da ishlamaydi","<code>\"click\"</code> noto'g'ri yozilgan","<code>const</code> o'rniga <code>let</code> kerak"], answer: 0,
+      explain: "Element yasaldi va matn berildi, lekin hech qaerga ulanmadi. Oxirida <code>royxat.append(li);</code> yozish kerak." },
+    { q: "<code>royxat.append(li)</code> nima qiladi?",
+      options: ["<code>li</code> ni <code>royxat</code> ning boshiga qo'yadi","<code>royxat</code> ni <code>li</code> ichiga soladi","<code>li</code> ning nusxasini yasaydi","<code>li</code> ni <code>royxat</code> ning oxiriga ulaydi"], answer: 3,
+      explain: "<code>ota.append(bola)</code> — bolani otaning oxiriga ulaydi. Bola ota ichida turadi." },
+    { q: "Bu kod bajarilgach <code>ul</code> ichida nechta <code>li</code> bo'ladi?", code: "const li = document.createElement(\"li\");\nfor (let i = 0; i < 3; i++) {\n  li.textContent = i;\n  ul.append(li);\n}",
+      options: ["3 ta","0 ta","1 ta (matni <code>2</code>)","xato chiqadi"], answer: 2,
+      explain: "Bitta element yasalgan. Uni qayta-qayta <code>append</code> qilsak, u shunchaki ko'chadi. 3 ta kerak bo'lsa, <code>createElement</code> ni sikl <b>ichiga</b> oling." },
+    { q: "<code>li.remove()</code> nima qiladi?",
+      options: ["<code>li</code> ning matnini o'chiradi","<code>li</code> ni sahifadan olib tashlaydi","<code>li</code> dan classlarni olib tashlaydi","butun ro'yxatni tozalaydi"], answer: 1,
+      explain: "<code>remove()</code> elementning o'zini sahifadan olib tashlaydi (matnini emas, classlarini emas)." },
+    { q: "<code>quti.classList.add(\"faol\")</code> nima qiladi?",
+      options: ["<code>quti</code> ga <code>faol</code> classini qo'shadi","<code>faol</code> classini olib tashlaydi","<code>faol</code> class bormi-yo'qmi tekshiradi","<code>quti</code> matnini <code>faol</code> qiladi"], answer: 0,
+      explain: "<code>add</code> — nishon taqish: element yangi class oladi, CSS shu class bo'yicha uni bezaydi." },
+    { q: "<code>quti</code> da <code>a</code> classi yo'q. Quyidagi kod bajarilgach <code>a</code> class bormi?", code: "quti.classList.toggle(\"a\");\nquti.classList.toggle(\"a\");",
+      options: ["bor, chunki 2 marta qo'shildi","xato chiqadi","bor, lekin ikki nusxada","yo'q: avval qo'shildi, keyin olib tashlandi"], answer: 3,
+      explain: "<code>toggle</code> har chaqirilganda holatni almashtiradi: 1-chaqiruv qo'shadi, 2-chaqiruv olib tashlaydi." },
+    { q: "Qaysi yozuv to'g'ri?",
+      options: ["<code>quti.classList.add(\".faol\")</code>","<code>quti.classList.add(\"faol\")</code>","<code>quti.classList.add(faol)</code>","<code>quti.classList.add(\"bir ikki\")</code>"], answer: 1,
+      explain: "Class nomi — matn, nuqtasiz va bo'sh joysiz. <code>\".faol\"</code> jim holda noto'g'ri nom beradi, <code>\"bir ikki\"</code> xato chiqaradi, qo'shtirnoqsiz <code>faol</code> — o'zgaruvchi qidiradi." },
+    { q: "<code>const x = document.querySelector(\"#yoq\");</code> — bunday element yo'q. Keyin <code>x.append(li)</code> nima beradi?",
+      options: ["jim o'tadi","<code>li</code> sahifaning boshiga tushadi","<code>TypeError</code>: <code>null</code> ning <code>append</code> ini o'qib bo'lmaydi","brauzer <code>#yoq</code> ni o'zi yaratadi"], answer: 2,
+      explain: "<code>querySelector</code> topolmasa <code>null</code> beradi, <code>null</code> da <code>append</code> yo'q — <code>TypeError</code> (16-darsdagidek)." },
+    { q: "<code>quti.classList.contains(\"faol\")</code> nimani qaytaradi?",
+      options: ["<code>true</code> yoki <code>false</code>","matnni","elementning o'zini","sonni"], answer: 0,
+      explain: "<code>contains</code> savolga javob beradi: class bormi? <code>true</code> yoki <code>false</code>. Uni <code>if</code> ichida ishlatamiz." }
+  ],
+  tasks: [
+    {
+      id: "xato-append",
+      title: "Xatoni top: ulanmagan element",
+      text: `<p><code>#qosh</code> bosilganda <code>#royxat</code> ga <code>Non</code> matnli <code>li</code> qo'shilishi kerak. Lekin bosganda hech narsa bo'lmayapti. Xatoni toping va tuzating (kodni qayta yozmang — faqat xatoni to'g'rilang).</p>`,
+      expect: "ikki bosishdan keyin: Non | Non",
+      starter: MODEL({ "#royxat": { tag: "ul" }, "#qosh": { tag: "button", text: "Qo'sh" } }) + `const royxat = document.querySelector("#royxat");\nconst qosh = document.querySelector("#qosh");\nqosh.addEventListener("click", () => {\n  const li = document.createElement("li");\n  li.textContent = "Non";\n});\n`,
+      vars: [P1.init, P1.a],
+      hint: `<p>Element yasaldi va matn berildi. Yana bitta qadam yetishmayapti: uni sahifaga <b>ulash</b>. Qaysi ota-elementga, qaysi usul bilan?</p>`,
+      check(h){
+        if (h.v(P1.init) !== "") return "Bosishdan oldin ro'yxat bo'sh bo'lishi kerak.";
+        const a = h.v(P1.a);
+        if (a === "" || a === undefined) return "Ikki marta bosilgandan keyin ro'yxat hali bo'sh. Yasalgan <code>li</code> ni <code>royxat</code> ga <code>append</code> qiling.";
+        if (a !== "Non|Non") return "Kutilgan: <code>Non|Non</code> (2 bosish — 2 ta element), hozir: <code>" + a + "</code>.";
+        return true;
+      }
+    },
+    {
+      id: "sonlar",
+      title: "Sonlar ro'yxati",
+      text: `<p><code>#royxat</code> ga 1 dan 5 gacha sonlarni <code>li</code> qilib qo'shing: <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>, <code>5</code>. Sikl ishlating. (Sahifa ochilganda darhol bajarilsin — tugma yo'q.)</p>`,
+      expect: "5 ta li: 1 | 2 | 3 | 4 | 5",
+      starter: MODEL({ "#royxat": { tag: "ul" } }) + `const royxat = document.querySelector("#royxat");\n`,
+      vars: [P2.n, P2.t],
+      hint: `<p><code>for (let i = 1; i &lt;= 5; i++)</code>. Ichida har aylanishda yangi <code>li</code> yasang: <code>createElement</code> → <code>textContent = i</code> → <code>append</code>.</p>`,
+      check(h){
+        const n = h.v(P2.n);
+        if (n === "" || n === undefined) return "Ro'yxat bo'sh. <code>li</code> larni <code>royxat.append(li)</code> bilan ulang.";
+        if (n !== "1|2|3|4|5") return "Kutilgan: <code>1|2|3|4|5</code>, hozir: <code>" + n + "</code>." + (String(n).split("|").length === 1 ? " Faqat bitta element qoldi — <code>createElement</code> ni sikl <b>ichiga</b> oling." : "");
+        if (h.v(P2.t) !== "LI|LI|LI|LI|LI") return "Hamma elementlar <code>li</code> bo'lishi kerak.";
+        return true;
+      }
+    },
+    {
+      id: "narxlar",
+      title: "Do'kon narxlari",
+      text: `<p><code>mahsulotlar</code> — obyektlar massivi. Har bir mahsulot uchun <code>li</code> yasab, <code>#royxat</code> ga qo'shing. Matn ko'rinishi: <code>non — 3000 so'm</code> (nom, bo'sh joy, uzun tire <code>—</code>, bo'sh joy, narx, <code>so'm</code>).</p>`,
+      expect: "non — 3000 so'm | sut — 8000 so'm | tuxum — 12000 so'm",
+      starter: MODEL({ "#royxat": { tag: "ul" } }) + `const royxat = document.querySelector("#royxat");\nconst mahsulotlar = [\n  { nom: "non", narx: 3000 },\n  { nom: "sut", narx: 8000 },\n  { nom: "tuxum", narx: 12000 }\n];\n`,
+      vars: [P3.n],
+      hint: `<p>Massiv bo'yicha aylaning (<code>for</code> yoki <code>forEach</code>). Matn: template literal — <code>\`\${m.nom} — \${m.narx} so'm\`</code>. Uzun tireni vazifa matnidan nusxalang.</p>`,
+      check(h){
+        const n = h.v(P3.n);
+        if (n === "" || n === undefined) return "Ro'yxat bo'sh. Har bir <code>li</code> ni <code>append</code> qilishni unutmang.";
+        if (n !== "non — 3000 so'm|sut — 8000 so'm|tuxum — 12000 so'm") return "Kutilgan: <code>non — 3000 so'm|sut — 8000 so'm|tuxum — 12000 so'm</code>, hozir: <code>" + n + "</code>.";
+        return true;
+      }
+    },
+    {
+      id: "tun-rejimi",
+      title: "Tun rejimi tugmasi",
+      text: `<p><code>#tugma</code> da <code>Tunga o'tish</code> yozuvi turibdi. Bosilganda <code>#sahifa</code> ga <code>tun</code> classi qo'shilsin va tugma yozuvi <code>Kunga o'tish</code> bo'lsin. Yana bosilsa — <code>tun</code> class olib tashlansin va yozuv yana <code>Tunga o'tish</code> bo'lsin.</p>`,
+      expect: "1: tun | Kunga o'tish; 2: (bo'sh) | Tunga o'tish; 3: tun | Kunga o'tish",
+      starter: MODEL({ "#sahifa": {}, "#tugma": { tag: "button", text: "Tunga o'tish" } }) + `const sahifa = document.querySelector("#sahifa");\nconst tugma = document.querySelector("#tugma");\n`,
+      vars: [P4.init, P4.p1, P4.p2, P4.p3],
+      hint: `<p>Avval <code>sahifa.classList.toggle("tun");</code>. Keyin yozuvni tanlang: <code>if (sahifa.classList.contains("tun")) { ... } else { ... }</code> (<code>contains</code> — <code>true/false</code>).</p>`,
+      check(h){
+        if (h.v(P4.init) !== "|Tunga o'tish") return "Bosishdan oldin hech narsa o'zgarmasligi kerak.";
+        if (h.v(P4.p1) !== "tun|Kunga o'tish") return "1-bosishdan keyin <code>tun</code> class va <code>Kunga o'tish</code> yozuvi kerak (format: class|yozuv), hozir: <code>" + h.v(P4.p1) + "</code>.";
+        if (h.v(P4.p2) !== "|Tunga o'tish") return "2-bosishda <code>tun</code> olib tashlanib, yozuv <code>Tunga o'tish</code> bo'lishi kerak, hozir: <code>" + h.v(P4.p2) + "</code>.";
+        if (h.v(P4.p3) !== "tun|Kunga o'tish") return "3-bosishda yana <code>tun|Kunga o'tish</code> bo'lishi kerak.";
+        return true;
+      }
+    },
+    {
+      id: "hisoblagich",
+      title: "Vazifalar soni",
+      text: `<p>To-do list: <code>#qosh</code> bosilganda inputdagi matn <code>li</code> bo'lib <code>#royxat</code> ga qo'shilsin (bo'sh yoki faqat bo'sh joydan iborat matn qo'shilmasin), input bo'shatilsin. Har bir <code>li</code> bosilganda sahifadan o'chsin. <code>#soni</code> da doim <code>Vazifalar: N</code> ko'rinsin (N — ro'yxatdagi <code>li</code> lar soni). Boshida <code>Vazifalar: 0</code>.</p>`,
+      expect: "Non, Sut qo'shildi: Vazifalar: 2; Non bosildi: Vazifalar: 1",
+      starter: MODEL({ "#matn": { tag: "input" }, "#qosh": { tag: "button", text: "Qo'sh" }, "#royxat": { tag: "ul" }, "#soni": { tag: "p", text: "Vazifalar: 0" } }) + `const matn = document.querySelector("#matn");\nconst qosh = document.querySelector("#qosh");\nconst royxat = document.querySelector("#royxat");\nconst soni = document.querySelector("#soni");\n`,
+      vars: [P5.init, P5.a, P5.b, P5.c, P5.d],
+      hint: `<p>Sonni hisoblash: <code>royxat.children.length</code> (ro'yxatning bolalari soni, massivdagi <code>length</code> kabi). Uni yangilaydigan kichik funksiya yozing va ikki joyda chaqiring: element qo'shilgach va o'chirilgach (<code>li.remove()</code> dan <b>keyin</b>!).</p>`,
+      check(h){
+        if (h.v(P5.init) !== "Vazifalar: 0") return "Boshida <code>#soni</code> da <code>Vazifalar: 0</code> turishi kerak.";
+        if (h.v(P5.a) !== "Vazifalar: 2|Non|Sut") return "Non va Sut qo'shilgach <code>Vazifalar: 2|Non|Sut</code> (hisob|ro'yxat) kutilgan edi, hozir: <code>" + h.v(P5.a) + "</code>.";
+        if (h.v(P5.b) !== "Vazifalar: 2|Non|Sut") return "Bo'sh joylardan iborat matn qo'shilmasligi kerak, ro'yxat va hisob o'zgarmasligi kerak, hozir: <code>" + h.v(P5.b) + "</code>.";
+        if (h.v(P5.c) !== "Vazifalar: 1|Sut") return "<code>Non</code> bosilganda u o'chishi va hisob <code>Vazifalar: 1</code> bo'lishi kerak, hozir: <code>" + h.v(P5.c) + "</code>. Hisobni <code>remove()</code> dan keyin yangilang.";
+        if (h.v(P5.d) !== "Vazifalar: 0|") return "<code>Sut</code> ham bosilsa <code>Vazifalar: 0</code> va ro'yxat bo'sh bo'lishi kerak, hozir: <code>" + h.v(P5.d) + "</code>.";
+        return true;
+      }
+    },
+    {
+      id: "svetofor",
+      title: "Svetofor",
+      text: `<p>Uchta tugma: <code>#qizil</code>, <code>#sariq</code>, <code>#yashil</code>. Har biri <code>#chiroq</code> ning classini o'zgartiradi: bosilgan tugmaning rangi (<code>qizil</code>, <code>sariq</code> yoki <code>yashil</code>) <b>yagona</b> class bo'lib qolsin — boshqa ranglar olib tashlansin. Boshida <code>#chiroq</code> da class yo'q.</p>`,
+      expect: "qizil → qizil; yashil → yashil; sariq → sariq; qizil → qizil (har safar faqat bitta class)",
+      starter: MODEL({ "#chiroq": {}, "#qizil": { tag: "button", text: "Qizil" }, "#sariq": { tag: "button", text: "Sariq" }, "#yashil": { tag: "button", text: "Yashil" } }) + `const chiroq = document.querySelector("#chiroq");\n`,
+      vars: [P6.init, P6.q, P6.y, P6.s, P6.q2],
+      hint: `<p>Funksiya ichida avval uchala rangni <code>remove</code> qiling (bitta chaqiruvda bir nechta nomni vergul bilan berish mumkin: <code>remove("a", "b")</code>) yoki uchta alohida qator. Keyin faqat kerakli rangni <code>add</code> qiling. Tugmalarni o'zingiz <code>querySelector</code> bilan toping.</p>`,
+      check(h){
+        if (h.v(P6.init) !== "") return "Boshida <code>#chiroq</code> da class bo'lmasligi kerak.";
+        if (h.v(P6.q) !== "qizil") return "<code>#qizil</code> bosilganda <code>#chiroq</code> da faqat <code>qizil</code> class bo'lishi kerak, hozir: <code>" + h.v(P6.q) + "</code>.";
+        if (h.v(P6.y) !== "yashil") return "Keyin <code>#yashil</code> bosilsa faqat <code>yashil</code> qolishi kerak (<code>qizil</code> olib tashlanishi kerak), hozir: <code>" + h.v(P6.y) + "</code>.";
+        if (h.v(P6.s) !== "sariq") return "<code>#sariq</code> bosilganda faqat <code>sariq</code> bo'lishi kerak, hozir: <code>" + h.v(P6.s) + "</code>.";
+        if (h.v(P6.q2) !== "qizil") return "<code>#qizil</code> yana bosilsa faqat <code>qizil</code> bo'lishi kerak, hozir: <code>" + h.v(P6.q2) + "</code>.";
+        return true;
+      }
+    }
+  ]
+};
+
+</script>
+<script>
+(function(){
+const L = window.LAB;
+const isHW = L.mode === "uyga-vazifa";
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- state ---------- */
+let S = {code:{}, done:{}, fails:{}, quiz:{}, name:"", withCode:true, view:null};
+try { const raw = localStorage.getItem(L.storageKey); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
+const save = () => { try { localStorage.setItem(L.storageKey, JSON.stringify(S)); } catch(e){} };
+
+const views = [];
+if (L.quiz && L.quiz.length) views.push({id:"test", kind:"quiz", label:"Test", short:"T"});
+L.tasks.forEach((t,i) => views.push({id:t.id, kind:"task", task:t, label:t.title, short:String(i+1)}));
+if (isHW) views.push({id:"natija", kind:"result", label:"Natija va yuborish", short:"✓"});
+if (!S.view || !views.find(v => v.id === S.view)) S.view = views[0].id;
+
+/* ---------- header ---------- */
+$("#eyebrow").textContent = L.eyebrow;
+$("#title").textContent = L.title;
+$("#intro").innerHTML = L.intro;
+
+function quizScore(){ return (L.quiz||[]).reduce((n,q,i) => n + (S.quiz[i] === q.answer ? 1 : 0), 0); }
+function quizAnswered(){ return Object.keys(S.quiz).length; }
+function tasksDone(){ return L.tasks.filter(t => S.done[t.id]).length; }
+
+function renderMeter(){
+  const segs = $("#segs"); segs.innerHTML = "";
+  L.tasks.forEach(t => { const i = document.createElement("i"); if (S.done[t.id]) i.className = "on"; if (S.view === t.id) i.classList.add("cur"); i.title = t.title; segs.appendChild(i); });
+  $("#meterText").innerHTML = `<b>${tasksDone()} / ${L.tasks.length}</b> masala bajarildi`;
+  $("#meterRight").textContent = L.quiz ? `Test: ${quizScore()}/${L.quiz.length}` : "";
+  const all = tasksDone() === L.tasks.length && (!L.quiz || quizAnswered() === L.quiz.length);
+  $("#celebrate").innerHTML = all ? `<div class="celebrate"><b>Barakalla! Hammasi bajarildi.</b>${isHW ? "Endi “Natija va yuborish” bo'limida natijani nusxalab, o'qituvchiga yuboring." : "Bugungi amaliyotni to'liq yakunladingiz. Qiyinroq narsa xohlasangiz, kodlaringizni o'zgartirib tajriba qiling."}</div>` : "";
+}
+
+function renderRail(){
+  const r = $("#rail"); r.innerHTML = "";
+  let lastGroup = null;
+  views.forEach(v => {
+    const group = v.kind === "quiz" ? "Test" : v.kind === "task" ? "Masalalar" : "Yakun";
+    if (group !== lastGroup) { const h = document.createElement("div"); h.className = "rail-h"; h.textContent = group; r.appendChild(h); lastGroup = group; }
+    const b = document.createElement("button");
+    let cls = "";
+    if (v.kind === "task") cls = S.done[v.id] ? "done" : (S.fails[v.id] ? "tried" : "");
+    if (v.kind === "quiz" && L.quiz && quizAnswered() === L.quiz.length) cls = "done";
+    b.className = cls;
+    b.setAttribute("aria-current", S.view === v.id ? "true" : "false");
+    b.innerHTML = `<span class="num">${S.done[v.id] ? "✓" : esc(v.short)}</span><span class="lbl">${esc(v.label)}</span>`;
+    b.onclick = () => go(v.id);
+    r.appendChild(b);
+  });
+}
+
+function go(id){ S.view = id; save(); render(); const m = $("#main"); if (m.getBoundingClientRect().top < 0) m.scrollIntoView({block:"start"}); }
+function render(){ renderRail(); renderMeter(); const v = views.find(x => x.id === S.view); ({quiz:renderQuiz, task:renderTask, result:renderResult})[v.kind](v); }
+
+/* ---------- runner (Web Worker from blob, isolated + timeout) ---------- */
+function __fmt(v){
+  if (typeof v === "string") return v;
+  if (v === undefined) return "undefined";
+  if (v === null) return "null";
+  if (typeof v === "function") return "ƒ " + (v.name || "") + "()";
+  if (Array.isArray(v)) return "[" + v.map(x => typeof x === "string" ? JSON.stringify(x) : __fmt(x)).join(", ") + "]";
+  if (typeof v === "object") { try { return JSON.stringify(v); } catch(e) { return String(v); } }
+  return String(v);
+}
+function run(code, vars){
+  const head = [
+    "const __fmt = " + __fmt.toString() + ";",
+    "const __send = (t, v) => { try { postMessage({t, v}); } catch(e) { postMessage({t, v: String(v)}); } };",
+    "self.console = { log: (...a) => __send('log', a.map(__fmt).join(' ')), info: (...a) => __send('log', a.map(__fmt).join(' ')), warn: (...a) => __send('log', a.map(__fmt).join(' ')), error: (...a) => __send('log', a.map(__fmt).join(' ')) };",
+    "self.alert = m => __send('log', '[alert] ' + __fmt(m)); self.prompt = () => null;",
+    "const __p = f => { try { const v = f(); return {ok: 1, type: typeof v, v: typeof v === 'function' ? '[function]' : v}; } catch(e) { return {ok: 0}; } };",
+    "try {"
+  ];
+  const offset = head.join("\n").split("\n").length;
+  const probe = (vars||[]).map(n => JSON.stringify(n) + ": __p(() => " + n + ")").join(", ");
+  const src = head.join("\n") + "\n" + code + "\n;__send('vars', {" + probe + "});\n} catch (__e) { __send('err', {name: __e && __e.name, msg: __e && __e.message, stack: String(__e && __e.stack || '')}); }\n__send('done', 1);";
+  return new Promise(resolve => {
+    const res = {logs:[], error:null, vars:{}, timeout:false};
+    let url, w, timer;
+    const finish = () => { clearTimeout(timer); try { w.terminate(); } catch(e){} URL.revokeObjectURL(url); resolve(res); };
+    try {
+      url = URL.createObjectURL(new Blob([src], {type:"text/javascript"}));
+      w = new Worker(url);
+    } catch(e) { res.error = {name:"Error", msg:"Brauzer kodni ishga tushira olmadi: " + e.message}; resolve(res); return; }
+    w.onmessage = ev => {
+      const {t, v} = ev.data;
+      if (t === "log") { if (res.logs.length < 500) res.logs.push(String(v)); }
+      else if (t === "vars") res.vars = v || {};
+      else if (t === "err") {
+        let line = null; const m = /(?:blob:[^\s)]*?|<anonymous>):(\d+):(\d+)/.exec(v.stack || "");
+        if (m) line = +m[1] - offset;
+        res.error = {name:v.name, msg:v.msg, line: line > 0 ? line : null};
+      }
+      else if (t === "done") finish();
+    };
+    w.onerror = ev => {
+      ev.preventDefault();
+      const raw = String(ev.message || "SyntaxError");
+      const mm = /(\w*Error):\s*(.*)$/.exec(raw);
+      const line = ev.lineno ? ev.lineno - offset : null;
+      res.error = {name: mm ? mm[1] : "SyntaxError", msg: mm ? mm[2] : raw, line: line > 0 ? line : null};
+      finish();
+    };
+    timer = setTimeout(() => { res.timeout = true; res.error = {name:"Timeout", msg:"Kod 2 soniyadan ko'p ishladi"}; finish(); }, 2000);
+  });
+}
+
+function explain(err){
+  const m = err.msg || "";
+  let r;
+  if (err.name === "Timeout") return "Kod juda uzoq ishladi va to'xtatildi. Cheksiz takrorlanish bo'lmasin.";
+  if ((r = /^(\S+) is not defined/.exec(m)) || (r = /^(\S+) is undefined$/.exec(m)) || (r = /can't find variable: (\S+)/i.exec(m)))
+    return `<code>${esc(r[1])}</code> degan o'zgaruvchi topilmadi. Nomi to'g'ri yozilganmi? Katta-kichik harf ham muhim: <code>ism</code> va <code>Ism</code> ikki xil narsa. Yoki uni <code>let</code>/<code>const</code> bilan yaratish esdan chiqqanmi?`;
+  if (/constant variable|assignment to const|invalid assignment to const|read-only/i.test(m))
+    return "<code>const</code> bilan yaratilgan o'zgaruvchining qiymatini o'zgartirib bo'lmaydi. Qiymat o'zgarishi kerak bo'lsa, uni <code>let</code> bilan yarating.";
+  if (/has already been declared|redeclaration/i.test(m))
+    return "Bu nomdagi o'zgaruvchi allaqachon bor. Bir nomni <code>let</code>/<code>const</code> bilan ikki marta yaratib bo'lmaydi. Qiymatini o'zgartirish uchun shunchaki <code>nom = yangiQiymat</code> yozing.";
+  if (/Missing initializer/i.test(m)) return "<code>const</code> yaratilayotganda darhol qiymat berilishi shart: <code>const a = 5;</code>";
+  if (/before initialization|can't access lexical/i.test(m)) return "O'zgaruvchi yaratilishidan oldin ishlatilyapti. <code>let</code>/<code>const</code> qatorini yuqoriroqqa ko'chiring.";
+  if (/is not a function/i.test(m)) return "Bu narsa funksiya emas, uni <code>()</code> bilan chaqirib bo'lmaydi. Nomini tekshiring: <code>console.log</code>.";
+  if (/Invalid or unexpected token|unterminated string|unescaped line break|string literal/i.test(m))
+    return "Kodda kutilmagan belgi bor. Ko'pincha sababi: matnning qo'shtirnog'i yopilmagan (<code>\"Salom</code> → <code>\"Salom\"</code>) yoki ochilgan va yopilgan qo'shtirnoqlar har xil.";
+  if (/missing \) after argument list|missing \)/i.test(m))
+    return "Qavs yoki vergul yetishmayapti. <code>console.log(...)</code> ichidagi qiymatlar vergul bilan ajratiladi va oxirida qavs yopiladi.";
+  if (/Unexpected end of input|unexpected end of script/i.test(m)) return "Kod to'satdan tugadi: biror qavs, qo'shtirnoq yoki <code>/* */</code> izoh yopilmagan.";
+  if (/Unexpected number/i.test(m)) return "Kutilmagan son. O'zgaruvchi nomi raqam bilan boshlanmaydi, qiymatlar orasida esa vergul bo'lishi kerak.";
+  if (/Unexpected string/i.test(m)) return "Kutilmagan matn. Ikki qiymat orasida vergul yoki <code>+</code> tushib qolganga o'xshaydi.";
+  if (/Unexpected identifier|unexpected token|expected/i.test(m))
+    return "Kod tushunarsiz so'zga duch keldi. Vergul, qavs yoki qo'shtirnoq tushib qolmaganmi? Oddiy matn izohga (<code>//</code>) aylantirilmaganmi?";
+  return "Xato yuz berdi. Inglizcha xabarni diqqat bilan o'qing: u nima noto'g'ri ekanini aytadi.";
+}
+
+function stripComments(code){
+  let out = "", i = 0, q = null;
+  while (i < code.length){
+    const c = code[i], n = code[i+1];
+    if (q){ out += c; if (c === "\\"){ out += n || ""; i += 2; continue; } if (c === q || (c === "\n" && q !== "`")) q = null; i++; continue; }
+    if (c === '"' || c === "'" || c === "`"){ q = c; out += c; i++; continue; }
+    if (c === "/" && n === "/"){ while (i < code.length && code[i] !== "\n") i++; continue; }
+    if (c === "/" && n === "*"){ const e = code.indexOf("*/", i+2); i = e < 0 ? code.length : e + 2; out += " "; continue; }
+    out += c; i++;
+  }
+  return out;
+}
+
+function helpers(r, raw){
+  const code = stripComments(raw);
+  const trimmed = r.logs.map(s => s.trim());
+  return {
+    raw, code, logs: trimmed,
+    logHas: s => trimmed.includes(String(s)),
+    logIncludes: s => trimmed.some(l => l.includes(String(s))),
+    logLike: s => trimmed.some(l => l.toLowerCase().replace(/[^a-z0-9ʻ'‘’]/g,"") === String(s).toLowerCase().replace(/[^a-z0-9ʻ'‘’]/g,"")),
+    count: re => (code.match(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g")) || []).length,
+    has: re => re.test(code),
+    def: n => !!(r.vars[n] && r.vars[n].ok),
+    v: n => r.vars[n] && r.vars[n].ok ? r.vars[n].v : undefined,
+    type: n => r.vars[n] && r.vars[n].ok ? r.vars[n].type : "yo'q"
+  };
+}
+
+/* ---------- task view ---------- */
+function lineNums(ta, gut){ const n = ta.value.split("\n").length; let s = ""; for (let i=1;i<=n;i++) s += i + "\n"; gut.textContent = s; ta.style.height = "auto"; ta.style.height = Math.max(220, ta.scrollHeight) + "px"; }
+
+function renderTask(v){
+  const t = v.task, idx = L.tasks.indexOf(t);
+  const code = S.code[t.id] != null ? S.code[t.id] : (t.starter || "");
+  const m = $("#main");
+  m.innerHTML = `
+  <article class="card">
+    <div class="task-h"><span class="tag">${idx+1}-masala / ${L.tasks.length}</span><h2>${esc(t.title)}</h2>${S.done[t.id] ? '<span class="pill">Bajarildi</span>' : ""}</div>
+    <div class="desc">${t.text}</div>
+    ${t.expect ? `<div class="expect"><h3>Kutilgan natija</h3><pre>${esc(t.expect)}</pre></div>` : ""}
+    <div class="bench">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>masala-${idx+1}.js</span></div>
+      <div class="ed"><div class="gut" aria-hidden="true"></div><textarea class="code" id="code-${esc(t.id)}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kod muharriri"></textarea></div>
+      <div class="actions">
+        <button class="btn run" id="runBtn">▶ Ishga tushirish<kbd>Ctrl+Enter</kbd></button>
+        <button class="btn" id="hintBtn">Yordam</button>
+        <button class="btn" id="resetBtn">Boshidan</button>
+        <span id="resetAsk" hidden style="display:flex;gap:8px;align-items:center;font:13px var(--f-body)">Kod o'chiriladi. <button class="btn" id="resetYes">Ha, boshidan</button><button class="btn" id="resetNo">Yo'q</button></span>
+      </div>
+      <div class="out" id="out"><div class="out-h">Konsol</div><div class="ln muted">Kodni yozing va “Ishga tushirish” tugmasini bosing.</div></div>
+    </div>
+    <div id="verdict"></div>
+    <div id="hint"></div>
+  </article>`;
+  const ta = $("textarea.code", m), gut = $(".gut", m);
+  ta.value = code; lineNums(ta, gut);
+  ta.addEventListener("input", () => { S.code[t.id] = ta.value; save(); lineNums(ta, gut); });
+  ta.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); doRun(); return; }
+    if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); const s = ta.selectionStart; ta.setRangeText("  ", s, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); }
+  });
+  $("#runBtn").onclick = doRun;
+  $("#hintBtn").onclick = () => showHint(t, true);
+  $("#resetBtn").onclick = () => { $("#resetAsk").hidden = false; };
+  $("#resetNo").onclick = () => { $("#resetAsk").hidden = true; };
+  $("#resetYes").onclick = () => { ta.value = t.starter || ""; S.code[t.id] = ta.value; save(); lineNums(ta, gut); $("#resetAsk").hidden = true; ta.focus(); };
+  if (S.done[t.id]) $("#verdict").innerHTML = `<div class="verdict ok"><b>Bu masala bajarilgan ✓</b><span>Xohlasangiz kodni o'zgartirib, qayta sinab ko'rishingiz mumkin.</span></div>`;
+
+  async function doRun(){
+    const btn = $("#runBtn"); btn.disabled = true;
+    const r = await run(ta.value, t.vars);
+    btn.disabled = false;
+    const out = $("#out");
+    let html = `<div class="out-h">Konsol</div>`;
+    if (!r.logs.length && !r.error) html += `<div class="ln muted">(hech narsa chiqmadi)</div>`;
+    r.logs.forEach(l => { html += `<div class="ln${/^-?\d+(\.\d+)?$/.test(l) ? " num-v" : ""}">${esc(l)}</div>`; });
+    if (r.error) html += `<div class="ln err">${esc(r.error.name)}: ${esc(r.error.msg)}${r.error.line ? ` <span style="opacity:.7">(${r.error.line}-qator)</span>` : ""}</div>`;
+    out.innerHTML = html;
+
+    let ok = false, msg = "";
+    if (r.error && !t.allowError){
+      msg = (r.error.line ? `<b style="font-size:15px">${r.error.line}-qatorda xato.</b> ` : "") + explain(r.error);
+    } else {
+      const h = helpers(r, ta.value);
+      let res;
+      try { res = t.check(h, r); } catch(e){ res = "Tekshirishda muammo: " + e.message; }
+      if (res === true) ok = true;
+      else msg = res || (r.logs.length ? "Natija kutilganidek emas. Topshiriqni qayta o'qing." : "Hech narsa chiqmadi. <code>console.log()</code> ishlatdingizmi?");
+    }
+    const vd = $("#verdict");
+    if (ok){
+      const first = !S.done[t.id];
+      S.done[t.id] = true; save();
+      const next = views[views.findIndex(x => x.id === t.id) + 1];
+      vd.innerHTML = `<div class="verdict ok"><b>To'g'ri! ✓</b><span>${t.success || "Ajoyib, davom etamiz."}</span>${next ? `<button class="lbtn primary next" id="nextBtn">Keyingisi: ${esc(next.label)} →</button>` : ""}</div>`;
+      if (next) $("#nextBtn").onclick = () => go(next.id);
+      if (first){ renderRail(); renderMeter(); const p = $(".task-h", m); if (!$(".pill", p)) p.insertAdjacentHTML("beforeend", '<span class="pill">Bajarildi</span>'); }
+    } else {
+      S.fails[t.id] = (S.fails[t.id] || 0) + 1; save(); renderRail();
+      vd.innerHTML = `<div class="verdict bad"><b>Hali emas</b><span>${msg}</span></div>`;
+      if (S.fails[t.id] >= 2 && !$("#hint").innerHTML) showHint(t, false);
+    }
+  }
+}
+
+function showHint(t, force){
+  const el = $("#hint");
+  const canSol = !isHW && t.solution && (S.fails[t.id] || 0) >= 2;
+  let html = `<div class="hint"><b>Yordam</b>${t.hint}`;
+  if (canSol) html += `<div class="row"><button class="lbtn" id="solBtn">Yechimni ko'rsatish</button></div><div class="sol" id="sol" hidden><pre>${esc(t.solution)}</pre></div>`;
+  else if (!isHW && t.solution) html += `<p class="note" style="margin:8px 0 0">Yechim 2 marta urinib ko'rgandan keyin ochiladi.</p>`;
+  html += `</div>`;
+  if (force || !el.innerHTML) el.innerHTML = html;
+  const sb = $("#solBtn"); if (sb) sb.onclick = () => { $("#sol").hidden = false; sb.remove(); };
+}
+
+/* ---------- quiz view ---------- */
+function renderQuiz(){
+  const m = $("#main");
+  let html = `<article class="card"><div class="task-h"><span class="tag">${L.quiz.length} ta savol · har biriga bitta urinish</span><h2>Test</h2></div>`;
+  L.quiz.forEach((q, i) => {
+    const ans = S.quiz[i];
+    html += `<section class="q" data-i="${i}"><p class="q-t"><span class="num">${i+1}</span><span>${q.q}</span></p>${q.code ? `<pre>${esc(q.code)}</pre>` : ""}<div class="opts">`;
+    q.options.forEach((o, j) => {
+      let cls = "";
+      if (ans != null){ if (j === q.answer) cls = "right"; else if (j === ans) cls = "wrong"; }
+      html += `<button class="opt ${cls}" data-j="${j}" ${ans != null ? "disabled" : ""}>${o}</button>`;
+    });
+    html += `</div>${ans != null ? `<p class="explain">${ans === q.answer ? "✓ To'g'ri. " : "✕ Noto'g'ri. "}${q.explain || ""}</p>` : ""}</section>`;
+  });
+  const done = quizAnswered() === L.quiz.length;
+  html += done ? `<div class="verdict ok"><b>Test yakunlandi: ${quizScore()} / ${L.quiz.length}</b><span>Endi masalalarga o'ting.</span><button class="lbtn primary next" id="toTasks">1-masalaga o'tish →</button></div>` : "";
+  html += `</article>`;
+  m.innerHTML = html;
+  m.querySelectorAll(".opt:not([disabled])").forEach(b => b.onclick = () => {
+    const i = +b.closest(".q").dataset.i; S.quiz[i] = +b.dataset.j; save(); renderQuiz(); renderRail(); renderMeter();
+    const sec = m.querySelector(`.q[data-i="${i}"]`); if (sec) sec.querySelector(".opt").focus({preventScroll:true});
+  });
+  const tt = $("#toTasks"); if (tt) tt.onclick = () => go(L.tasks[0].id);
+}
+
+/* ---------- result view (homework) ---------- */
+function hashOf(s){ let h = 2166136261; for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase().slice(0,6); }
+function report(){
+  const d = new Date(), date = `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`;
+  const lines = [];
+  lines.push(`📘 ${L.reportTitle}`);
+  lines.push(`O'quvchi: ${S.name.trim() || "(ism yozilmagan)"}`);
+  lines.push(`Sana: ${date}`);
+  if (L.quiz) lines.push(`Test: ${quizScore()}/${L.quiz.length}`);
+  lines.push(`Masalalar: ${tasksDone()}/${L.tasks.length}`);
+  L.tasks.forEach((t,i) => lines.push(`  ${S.done[t.id] ? "✅" : "❌"} ${i+1}. ${t.title}`));
+  const core = lines.join("\n");
+  let txt = core + `\nTekshiruv kodi: ${hashOf(core)}`;
+  if (S.withCode){
+    L.tasks.forEach((t,i) => { const c = (S.code[t.id] || "").trim(); if (c && c !== (t.starter||"").trim()) txt += `\n\n--- ${i+1}. ${t.title} ---\n${c}`; });
+  }
+  return txt;
+}
+function renderResult(){
+  const m = $("#main");
+  m.innerHTML = `<article class="card">
+    <div class="task-h"><h2>Natija va yuborish</h2></div>
+    <div class="field"><label for="stuName">Ism va familiyangiz</label><input id="stuName" autocomplete="name" placeholder="Masalan: Aziza Karimova" value="${esc(S.name)}"></div>
+    <div class="stats">
+      ${L.quiz ? `<div class="stat"><small>Test</small><strong>${quizScore()} / ${L.quiz.length}</strong></div>` : ""}
+      <div class="stat"><small>Masalalar</small><strong>${tasksDone()} / ${L.tasks.length}</strong></div>
+    </div>
+    <label class="check"><input type="checkbox" id="withCode" ${S.withCode ? "checked" : ""}> Yozgan kodlarimni ham qo'shish</label>
+    <div class="row"><button class="lbtn primary" id="copyBtn">Natijani nusxalash</button><span class="note" id="copyMsg" aria-live="polite"></span></div>
+    <textarea class="report" id="report" readonly aria-label="Natija matni"></textarea>
+    <p class="note">Nusxalangan matnni o'qituvchingizga Telegram orqali yuboring. Natijalar faqat shu brauzerda saqlanadi.</p>
+    <div class="row" style="margin-top:24px"><button class="lbtn danger" id="wipeBtn">Hamma javoblarni o'chirish</button><span id="wipeAsk" hidden class="row" style="margin:0">Test va kodlar o'chadi. <button class="lbtn danger" id="wipeYes">Ha, o'chirish</button><button class="lbtn" id="wipeNo">Bekor qilish</button></span></div>
+  </article>`;
+  const upd = () => { $("#report").value = report(); };
+  upd();
+  $("#stuName").addEventListener("input", e => { S.name = e.target.value; save(); upd(); });
+  $("#withCode").addEventListener("change", e => { S.withCode = e.target.checked; save(); upd(); });
+  $("#copyBtn").onclick = () => {
+    const txt = report(), msg = $("#copyMsg");
+    if (!S.name.trim()){ msg.textContent = "Avval ismingizni yozing."; $("#stuName").focus(); return; }
+    const fallback = () => { const r = $("#report"); r.focus(); r.select(); msg.textContent = "Matn belgilandi — Ctrl+C bosing."; };
+    try { navigator.clipboard.writeText(txt).then(() => { msg.textContent = "Nusxalandi! Endi Telegram'ga joylang."; }, fallback); } catch(e){ fallback(); }
+  };
+  $("#wipeBtn").onclick = () => { $("#wipeAsk").hidden = false; };
+  $("#wipeNo").onclick = () => { $("#wipeAsk").hidden = true; };
+  $("#wipeYes").onclick = () => { S = {code:{}, done:{}, fails:{}, quiz:{}, name:S.name, withCode:true, view:views[0].id}; save(); render(); };
+}
+
+render();
+})();
+</script>
